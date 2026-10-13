@@ -1,0 +1,126 @@
+[
+  {
+    "source": "reincarrock-instagram-poster-reference.png",
+    "source_dimensions": [
+      655,
+      823
+    ],
+    "source_mode": "RGBA",
+    "alpha_range": [
+      255,
+      255
+    ],
+    "source_bytes": 769404,
+    "derivatives": [
+      {
+        "file": "reincarrock-poster-480.webp",
+        "dimensions": [
+          480,
+          603
+        ],
+        "bytes": 50004,
+        "upscaled": false,
+        "lossless_encoding": false
+      },
+      {
+        "file": "reincarrock-poster-800.webp",
+        "dimensions": [
+          800,
+          1005
+        ],
+        "bytes": 98016,
+        "upscaled": true,
+        "lossless_encoding": false
+      },
+      {
+        "file": "reincarrock-poster-1200.webp",
+        "dimensions": [
+          1200,
+          1508
+        ],
+        "bytes": 152318,
+        "upscaled": true,
+        "lossless_encoding": false
+      }
+    ]
+  },
+  {
+    "source": "Catalyst Logo.png",
+    "source_dimensions": [
+      8334,
+      8334
+    ],
+    "source_mode": "RGBA",
+    "alpha_range": [
+      64,
+      255
+    ],
+    "source_bytes": 673072,
+    "derivatives": [
+      {
+        "file": "catalyst-studio-320.webp",
+        "dimensions": [
+          320,
+          320
+        ],
+        "bytes": 12202,
+        "upscaled": false,
+        "lossless_encoding": true
+      },
+      {
+        "file": "catalyst-studio-640.webp",
+        "dimensions": [
+          640,
+          640
+        ],
+        "bytes": 24578,
+        "upscaled": false,
+        "lossless_encoding": true
+      }
+    ]
+  },
+  {
+    "source": "THT - Venue.JPG",
+    "source_dimensions": [
+      1240,
+      696
+    ],
+    "source_mode": "RGB",
+    "alpha_range": null,
+    "source_bytes": 72933,
+    "derivatives": [
+      {
+        "file": "the-humming-tree-620.webp",
+        "dimensions": [
+          620,
+          348
+        ],
+        "bytes": 38492,
+        "upscaled": false,
+        "lossless_encoding": true
+      }
+    ]
+  },
+  {
+    "source": "Skillbox - Ticketing.jpeg",
+    "source_dimensions": [
+      496,
+      618
+    ],
+    "source_mode": "RGB",
+    "alpha_range": null,
+    "source_bytes": 23224,
+    "derivatives": [
+      {
+        "file": "skillbox-ticketing-496.webp",
+        "dimensions": [
+          496,
+          618
+        ],
+        "bytes": 82784,
+        "upscaled": false,
+        "lossless_encoding": true
+      }
+    ]
+  }
+]

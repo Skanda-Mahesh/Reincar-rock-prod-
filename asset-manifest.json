@@ -1,0 +1,16 @@
+{
+  "public": {
+    "poster": "Assets/reincarrock-instagram-poster-reference.png",
+    "backingStudio": "Assets/Catalyst Logo.png",
+    "venueLogo": "Assets/THT - Venue.JPG",
+    "ticketingGraphic": "Assets/Skillbox - Ticketing.jpeg"
+  },
+  "unconfirmedRoleDoNotPublish": ["Assets/Black Horiz.png"],
+  "privateLineupDoNotPublish": [
+    "Assets/Eswara.PNG", "Assets/Tarana Logo.PNG",
+    "Assets/Copy of Tarana-portfolio-26-201.jpg", "Assets/Copy of Tarana-portfolio-26-72.jpg",
+    "Assets/Kutcheri Logo Black@3x.png", "Assets/Kutcheri Logo White@3x.png", "Assets/Kutcheri - 1.png",
+    "Assets/Param.jpeg", "Assets/1000166478.jpeg", "Assets/1000168393.jpeg", "Assets/1000231596.png", "Assets/1000231597.png"
+  ],
+  "notes": "Local inventory only. Never copy this manifest or Assets/ into the served website. Public derivatives are allowlisted in site/src/assets.json. Confirm public spellings and unmapped photos before any reveal."
+}
