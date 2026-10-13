@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "reincarock-stage",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/serve-dist.mjs", "dist", "4173"],
+      "port": 4173
+    }
+  ]
+}
