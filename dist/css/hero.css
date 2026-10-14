@@ -11,33 +11,35 @@
 .hero-kicker::before,.hero-kicker::after{content:"";flex:0 0 clamp(18px,5vw,72px);height:1px;background:linear-gradient(90deg,transparent,var(--hero-rule))}
 .hero-kicker::after{background:linear-gradient(270deg,transparent,var(--hero-rule))}
 
-/* Wordmark: flat paper ink with a faint print grain and an oxblood misregistration offset */
+/* The hand-drawn REINCAROCK logo (Artboard 1), centred on the sun */
 .hero-mark{position:relative;display:grid;place-items:center;width:100%}
-.hero .hero-title{position:relative;z-index:1;margin:0;font-family:var(--serif);font-size:min(19.2vw,30svh);font-weight:400;line-height:.92;letter-spacing:0;font-variant-ligatures:none;white-space:nowrap;text-transform:uppercase}
-.hero-word{display:block;filter:drop-shadow(.032em .028em 0 var(--oxblood))}
-.hero-word>span{color:var(--paper);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -1.4 1.25'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/160px 160px,linear-gradient(var(--paper),var(--paper));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero .hero-title{position:relative;z-index:1;margin:0;font-family:var(--serif);font-size:min(19.2vw,30svh);font-weight:400;line-height:.92;letter-spacing:0;font-variant-ligatures:none;white-space:nowrap;text-transform:uppercase;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.hero-logo{display:block;width:var(--logo-w,min(92vw,640px,calc((100svh - 400px) * 1.733)));height:auto;margin-inline:auto;-webkit-user-drag:none}
+/* Stacked (phones, tablets): the info groups don't exist as boxes, so everything stays one centred column */
+.hero-info,.hero-where,.hero-what{display:contents}
 
-/* Artboard 2: the radiating sun behind the wordmark. Dim orange line art on black, screened onto the hero,
+/* Artboard 2: the radiating sun behind the logo. Dim orange line art on black, screened onto the hero,
    so the black drops out without an alpha channel (a fraction of the file size). */
 .hero-art{position:absolute;left:50%;top:50%;z-index:0;width:min(92vw,96svh);max-width:none;height:auto;translate:-50% -50%;mix-blend-mode:screen;opacity:.6;pointer-events:none;user-select:none}
 
 /* ---------- Entrance (motion allowed, JS on) ----------
-   The hero opens dark. js/hero.mjs grows the sun's rays out from the centre (it adds .is-rays and drives
-   clip-path); if that script never runs, the sun reveals itself after 2.6s. The type's entrance is pure CSS
+   The hero opens dark. js/hero.mjs draws the sun's rays in from the bottom-left and top-right corners (it adds
+   .is-rays and drives clip-path), then the logo lands in the middle. If that script never runs, the sun reveals
+   itself after 2.6s. The type's entrance is pure CSS
    with backwards fill only, so text can't stay hidden if a script fails and nothing lingers afterwards. */
 :root[data-motion="full"].js .hero-art{clip-path:circle(0 at 50% 50%);animation:hero-sun-fallback .9s ease-out 2.6s both}
 :root[data-motion="full"].js .hero-art.is-rays{clip-path:none;animation:none}
 @keyframes hero-sun-fallback{to{clip-path:circle(75% at 50% 50%)}}
 @keyframes hero-rise{from{opacity:0;translate:0 18px}}
 @keyframes hero-fade{from{opacity:0}}
-:root[data-motion="full"].js :is(.hero-word,.hero-kicker,.hero-venue,.hero-date,.hero-lineup,.hero-actions){animation:hero-rise .9s var(--ease-out) backwards}
-:root[data-motion="full"].js .hero-word{animation-duration:1.1s;animation-delay:.95s}
-:root[data-motion="full"].js .hero-kicker{animation-delay:1.15s}
-:root[data-motion="full"].js .hero-venue{animation-delay:1.25s}
-:root[data-motion="full"].js .hero-date{animation-delay:1.32s}
-:root[data-motion="full"].js .hero-lineup{animation-delay:1.39s}
-:root[data-motion="full"].js .hero-actions{animation-delay:1.46s}
-:root[data-motion="full"].js :is(.hero-footnote,.hero .corner,.site-header){animation:hero-fade .8s ease 1.5s backwards}
+:root[data-motion="full"].js :is(.hero-logo,.hero-kicker,.hero-venue,.hero-date,.hero-lineup,.hero-actions){animation:hero-rise .9s var(--ease-out) backwards}
+:root[data-motion="full"].js .hero-logo{animation-duration:1.1s;animation-delay:1.2s}
+:root[data-motion="full"].js .hero-kicker{animation-delay:1.4s}
+:root[data-motion="full"].js .hero-venue{animation-delay:1.5s}
+:root[data-motion="full"].js .hero-date{animation-delay:1.57s}
+:root[data-motion="full"].js .hero-lineup{animation-delay:1.64s}
+:root[data-motion="full"].js .hero-actions{animation-delay:1.71s}
+:root[data-motion="full"].js :is(.hero-footnote,.hero .corner,.site-header){animation:hero-fade .8s ease 1.75s backwards}
 
 /* Venue line: a quiet label over the venue name, which opens Google Maps */
 .hero-venue{display:flex;flex-direction:column;align-items:center;gap:clamp(4px,.9svh,10px);margin-top:clamp(16px,3.4svh,36px)}
@@ -80,11 +82,30 @@
 .hero-footnote::before{content:"";order:1;flex:1;height:1px;background:linear-gradient(90deg,rgb(188 168 140/.06),rgb(188 168 140/.32) 50%,rgb(188 168 140/.06))}
 .hero-footnote span:last-child{order:2;margin-right:-.18em}
 
-/* ---------- Two-line wordmark on phones and portrait tablets: REINCA / ROCK, set justified ---------- */
+/* ---------- Wide screens: a big logo, with the info flanking its tail ----------
+   Below ~68% of its height the logo is only the thin tail (at 46-52% of its width), so the info row is pulled up
+   to start there: venue and date to the left of the tail, lineup and tickets to the right. The sun is sized to the
+   logo as drawn (95.5% of its width, centred just above it), and a dark wash at the foot of the hero fades any rays
+   that reach the edge, so they never end in a hard line. */
+@media (min-width:1000px) and (min-height:600px){
+  .hero{--logo-w:min(84vw,1100px,calc((100svh - 185px) * 1.33))}
+  .hero-art{width:calc(var(--logo-w) * .955);translate:-50% calc(-50% - var(--logo-w) * .018)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:0;height:clamp(90px,15svh,150px);pointer-events:none;background:linear-gradient(rgb(14 10 8/0),var(--background) 85%)}
+  .hero-info{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--logo-w) * .15) minmax(0,1fr);align-items:start;position:relative;z-index:1;width:100%;max-width:1400px;margin-top:calc(var(--logo-w) * -.18)}
+  .hero-where{grid-column:1;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+  .hero-what{grid-column:3;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+  .hero-venue{align-items:flex-end;margin-top:0}
+  .hero-venue-label::after{display:none}
+  .hero-venue-label{margin-right:-.28em}
+  .hero-date{flex-direction:column;align-items:flex-end;gap:2px}
+  .hero-date-sep{display:none}
+  .hero-lineup{justify-content:flex-start;margin-top:clamp(26px,3.6svh,40px)}
+  .hero-actions{justify-content:flex-start;margin-top:clamp(16px,2.4svh,26px)}
+  .hero-footnote{z-index:1}
+}
+
+/* ---------- Phones and portrait tablets: a larger sun around the logo ---------- */
 @media (max-width:560px),(max-width:900px) and (orientation:portrait){
-  .hero .hero-title{font-size:min(calc((100vw - 2*var(--hero-gutter))/2.585),19svh);line-height:.9}
-  .hero-word>span{display:block}
-  .hero-word-b{font-size:1.3474em}
   .hero-art{width:min(124vw,66svh)}
 }
 @media (max-width:600px){
@@ -125,6 +146,5 @@
   .hero .corner-bl,.hero .corner-br{bottom:9px}
 }
 @media (max-height:520px) and (orientation:landscape){
-  .hero .hero-title{font-size:min(19.2vw,34svh)}
   .hero-inner{padding-bottom:58px}
 }

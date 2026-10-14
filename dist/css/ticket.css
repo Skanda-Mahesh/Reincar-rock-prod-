@@ -23,8 +23,8 @@
 .tickets-smoke{position:absolute;top:-12%;bottom:-12%;left:0;width:calc(100% + 800px);opacity:.2;mix-blend-mode:screen;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 500'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0035 .007' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .64 0 0 0 0 .45 1.9 0 0 0 -.8'/%3E%3C/filter%3E%3Crect width='800' height='500' filter='url(%23s)'/%3E%3C/svg%3E") 0 0/800px 500px repeat;
   animation:tkSmoke 80s linear infinite}
-.tickets-edge{position:absolute;left:0;right:0;height:46px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 48' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V24.6L1440 24.6L1424 18.4L1411 24.6L1383 17.8L1368 24.6L1352 16.1L1336 26.1L1308 18.1L1274 28L1255 35.9L1232 22.7L1200 25.4L1169 23.3L1138 28L1111 28.8L1091 32.5L1068 37.2L1039 40.4L1009 32.3L986 23.5L959 21.6L932 20.1L907 30.9L889 26.6L866 28.4L839 22.9L811 20.5L790 26.4L772 29.2L745 17.1L734 29.5L696 28.4L661 26.7L650 40.1L618 21.9L597 22.3L559 39.4L533 26.7L503 36.2L466 27.1L437 35.6L401 35.2L375 27.1L354 25.4L327 32.3L310 20.5L276 23L243 27.5L213 24L190 31.2L164 15.1L135 21.2L101 17.4L73 27.2L49 20.7L32 18.8L20 26.9L0 23.5Z' fill='%230e0a08'/%3E%3Cpolyline points='0,23.5 20,26.9 32,18.8 49,20.7 73,27.2 101,17.4 135,21.2 164,15.1 190,31.2 213,24 243,27.5 276,23 310,20.5 327,32.3 354,25.4 375,27.1 401,35.2 437,35.6 466,27.1 503,36.2 533,26.7 559,39.4 597,22.3 618,21.9 650,40.1 661,26.7 696,28.4 734,29.5 745,17.1 772,29.2 790,26.4 811,20.5 839,22.9 866,28.4 889,26.6 907,30.9 932,20.1 959,21.6 986,23.5 1009,32.3 1039,40.4 1068,37.2 1091,32.5 1111,28.8 1138,28 1169,23.3 1200,25.4 1232,22.7 1255,35.9 1274,28 1308,18.1 1336,26.1 1352,16.1 1368,24.6 1383,17.8 1411,24.6 1424,18.4 1440,24.6' fill='none' stroke='%2321100a' stroke-width='10' vector-effect='non-scaling-stroke' transform='translate(0 4)'/%3E%3Cpolyline points='0,23.5 20,26.9 32,18.8 49,20.7 73,27.2 101,17.4 135,21.2 164,15.1 190,31.2 213,24 243,27.5 276,23 310,20.5 327,32.3 354,25.4 375,27.1 401,35.2 437,35.6 466,27.1 503,36.2 533,26.7 559,39.4 597,22.3 618,21.9 650,40.1 661,26.7 696,28.4 734,29.5 745,17.1 772,29.2 790,26.4 811,20.5 839,22.9 866,28.4 889,26.6 907,30.9 932,20.1 959,21.6 986,23.5 1009,32.3 1039,40.4 1068,37.2 1091,32.5 1111,28.8 1138,28 1169,23.3 1200,25.4 1232,22.7 1255,35.9 1274,28 1308,18.1 1336,26.1 1352,16.1 1368,24.6 1383,17.8 1411,24.6 1424,18.4 1440,24.6' fill='none' stroke='%23ffb062' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
-.tickets-edge::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 48' preserveAspectRatio='none'%3E%3Cpolyline points='0,23.5 20,26.9 32,18.8 49,20.7 73,27.2 101,17.4 135,21.2 164,15.1 190,31.2 213,24 243,27.5 276,23 310,20.5 327,32.3 354,25.4 375,27.1 401,35.2 437,35.6 466,27.1 503,36.2 533,26.7 559,39.4 597,22.3 618,21.9 650,40.1 661,26.7 696,28.4 734,29.5 745,17.1 772,29.2 790,26.4 811,20.5 839,22.9 866,28.4 889,26.6 907,30.9 932,20.1 959,21.6 986,23.5 1009,32.3 1039,40.4 1068,37.2 1091,32.5 1111,28.8 1138,28 1169,23.3 1200,25.4 1232,22.7 1255,35.9 1274,28 1308,18.1 1336,26.1 1352,16.1 1368,24.6 1383,17.8 1411,24.6 1424,18.4 1440,24.6' fill='none' stroke='%23ff6a1f' stroke-width='7' stroke-opacity='.22' vector-effect='non-scaling-stroke'/%3E%3Cpolyline points='0,23.5 20,26.9 32,18.8 49,20.7 73,27.2 101,17.4 135,21.2 164,15.1 190,31.2 213,24 243,27.5 276,23 310,20.5 327,32.3 354,25.4 375,27.1 401,35.2 437,35.6 466,27.1 503,36.2 533,26.7 559,39.4 597,22.3 618,21.9 650,40.1 661,26.7 696,28.4 734,29.5 745,17.1 772,29.2 790,26.4 811,20.5 839,22.9 866,28.4 889,26.6 907,30.9 932,20.1 959,21.6 986,23.5 1009,32.3 1039,40.4 1068,37.2 1091,32.5 1111,28.8 1138,28 1169,23.3 1200,25.4 1232,22.7 1255,35.9 1274,28 1308,18.1 1336,26.1 1352,16.1 1368,24.6 1383,17.8 1411,24.6 1424,18.4 1440,24.6' fill='none' stroke='%23ff7a2a' stroke-width='3' stroke-opacity='.55' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;animation:tkFlicker 3.8s ease-in-out infinite}
+.tickets-edge{position:absolute;left:0;right:0;height:46px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 48' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V24.6L1440 24.6L1424 18.4L1411 24.6L1383 17.8L1368 24.6L1352 16.1L1336 26.1L1308 18.1L1274 28L1255 35.9L1232 22.7L1200 25.4L1169 23.3L1138 28L1111 28.8L1091 32.5L1068 37.2L1039 40.4L1009 32.3L986 23.5L959 21.6L932 20.1L907 30.9L889 26.6L866 28.4L839 22.9L811 20.5L790 26.4L772 29.2L745 17.1L734 29.5L696 28.4L661 26.7L650 40.1L618 21.9L597 22.3L559 39.4L533 26.7L503 36.2L466 27.1L437 35.6L401 35.2L375 27.1L354 25.4L327 32.3L310 20.5L276 23L243 27.5L213 24L190 31.2L164 15.1L135 21.2L101 17.4L73 27.2L49 20.7L32 18.8L20 26.9L0 23.5Z' fill='%230e0a08'/%3E%3Cpolyline points='0,23.5 20,26.9 32,18.8 49,20.7 73,27.2 101,17.4 135,21.2 164,15.1 190,31.2 213,24 243,27.5 276,23 310,20.5 327,32.3 354,25.4 375,27.1 401,35.2 437,35.6 466,27.1 503,36.2 533,26.7 559,39.4 597,22.3 618,21.9 650,40.1 661,26.7 696,28.4 734,29.5 745,17.1 772,29.2 790,26.4 811,20.5 839,22.9 866,28.4 889,26.6 907,30.9 932,20.1 959,21.6 986,23.5 1009,32.3 1039,40.4 1068,37.2 1091,32.5 1111,28.8 1138,28 1169,23.3 1200,25.4 1232,22.7 1255,35.9 1274,28 1308,18.1 1336,26.1 1352,16.1 1368,24.6 1383,17.8 1411,24.6 1424,18.4 1440,24.6' fill='none' stroke='%2321100a' stroke-width='10' vector-effect='non-scaling-stroke' transform='translate(0 4)'/%3E%3Cpolyline points='0,23.5 20,26.9 32,18.8 49,20.7 73,27.2 101,17.4 135,21.2 164,15.1 190,31.2 213,24 243,27.5 276,23 310,20.5 327,32.3 354,25.4 375,27.1 401,35.2 437,35.6 466,27.1 503,36.2 533,26.7 559,39.4 597,22.3 618,21.9 650,40.1 661,26.7 696,28.4 734,29.5 745,17.1 772,29.2 790,26.4 811,20.5 839,22.9 866,28.4 889,26.6 907,30.9 932,20.1 959,21.6 986,23.5 1009,32.3 1039,40.4 1068,37.2 1091,32.5 1111,28.8 1138,28 1169,23.3 1200,25.4 1232,22.7 1255,35.9 1274,28 1308,18.1 1336,26.1 1352,16.1 1368,24.6 1383,17.8 1411,24.6 1424,18.4 1440,24.6' fill='none' stroke='%23ffb062' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 50% 0/max(100%,1440px) 100% no-repeat}
+.tickets-edge::after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 48' preserveAspectRatio='none'%3E%3Cpolyline points='0,23.5 20,26.9 32,18.8 49,20.7 73,27.2 101,17.4 135,21.2 164,15.1 190,31.2 213,24 243,27.5 276,23 310,20.5 327,32.3 354,25.4 375,27.1 401,35.2 437,35.6 466,27.1 503,36.2 533,26.7 559,39.4 597,22.3 618,21.9 650,40.1 661,26.7 696,28.4 734,29.5 745,17.1 772,29.2 790,26.4 811,20.5 839,22.9 866,28.4 889,26.6 907,30.9 932,20.1 959,21.6 986,23.5 1009,32.3 1039,40.4 1068,37.2 1091,32.5 1111,28.8 1138,28 1169,23.3 1200,25.4 1232,22.7 1255,35.9 1274,28 1308,18.1 1336,26.1 1352,16.1 1368,24.6 1383,17.8 1411,24.6 1424,18.4 1440,24.6' fill='none' stroke='%23ff6a1f' stroke-width='7' stroke-opacity='.22' vector-effect='non-scaling-stroke'/%3E%3Cpolyline points='0,23.5 20,26.9 32,18.8 49,20.7 73,27.2 101,17.4 135,21.2 164,15.1 190,31.2 213,24 243,27.5 276,23 310,20.5 327,32.3 354,25.4 375,27.1 401,35.2 437,35.6 466,27.1 503,36.2 533,26.7 559,39.4 597,22.3 618,21.9 650,40.1 661,26.7 696,28.4 734,29.5 745,17.1 772,29.2 790,26.4 811,20.5 839,22.9 866,28.4 889,26.6 907,30.9 932,20.1 959,21.6 986,23.5 1009,32.3 1039,40.4 1068,37.2 1091,32.5 1111,28.8 1138,28 1169,23.3 1200,25.4 1232,22.7 1255,35.9 1274,28 1308,18.1 1336,26.1 1352,16.1 1368,24.6 1383,17.8 1411,24.6 1424,18.4 1440,24.6' fill='none' stroke='%23ff7a2a' stroke-width='3' stroke-opacity='.55' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 50% 0/max(100%,1440px) 100% no-repeat;animation:tkFlicker 3.8s ease-in-out infinite}
 .tickets-edge--top{top:-1px}
 .tickets-edge--bottom{bottom:-1px;transform:scale(-1,-1)}
 .tickets-edge--bottom::after{animation-delay:-1.7s}
@@ -163,6 +163,13 @@
 .ticket-stage.is-torn .ticket-stub{transform:translate3d(4.6cqw,-2.6cqw,0) rotate(11deg) rotateY(-16deg);transition-duration:.55s}
 .ticket-stage.is-peel .ticket-seam,.ticket-stage.is-torn .ticket-seam,.tickets:has(.ticket-cta:hover) .ticket-seam,.tickets:has(.ticket-cta:focus-visible) .ticket-seam{opacity:1}
 
+/* Tap to tear (phones and touch screens, js/ticket.mjs): the perforation flares as the stub rips off, and again as it snaps back. */
+@media (hover:none){.ticket{cursor:pointer}}
+.ticket-stage.is-tearing .ticket-seam{opacity:1;transition-duration:.12s}
+/* while the stub is off, the shadow it cast goes too (the stage's shadow spans the whole ticket) */
+.ticket-shadow{transition:opacity .6s ease}
+.ticket-stage.is-stubless .ticket-shadow{opacity:.5}
+
 /* Portrait ticket for narrow stages: stub along the bottom. */
 @container ticket (max-width:520px){
   .ticket{--n:4cqw;--main:73%;aspect-ratio:100/134;flex-direction:column}
@@ -232,13 +239,26 @@
 .footer .credit-logo--catalyst{--logo-h:96px}
 .footer .credit-logo--tht{--logo-h:108px}
 .footer .credit-logo--skillbox{--logo-h:34px}
-@media(max-width:700px){.footer .credit-logo--catalyst{--logo-h:76px}.footer .credit-logo--tht{--logo-h:88px}.footer .credit-logo--skillbox{--logo-h:28px}}
+.footer .credit-logo--gigman{--logo-h:46px}
+@media(max-width:700px){.footer .credit-logo--catalyst{--logo-h:76px}.footer .credit-logo--tht{--logo-h:88px}.footer .credit-logo--skillbox{--logo-h:28px}.footer .credit-logo--gigman{--logo-h:38px}}
 .footer-when{grid-column:1;font-size:.75rem;line-height:1.8;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 /* The wordmark matches the hero's: paper ink with an oxblood misregistration offset. */
 .footer .footer-wordmark{position:relative;z-index:1;display:block;font-family:var(--serif);font-weight:400;font-size:clamp(2.4rem,1.5rem + 3.4vw,4.6rem);line-height:1;letter-spacing:0;font-variant-ligatures:none;text-transform:uppercase;white-space:nowrap;color:var(--paper);text-shadow:.032em .028em 0 var(--oxblood)}
 .footer .footer-wordmark:focus-visible{outline:3px solid var(--paper);outline-offset:6px}
+/* Misprint shake: the print slips and the red and yellow plates jump out of register. Plays once when the footer
+   comes into view (app.mjs adds .is-misprint) and on hover or focus. */
+.footer .footer-wordmark:is(:hover,:focus-visible,.is-misprint){animation:footer-misprint .62s steps(1) 1}
+@keyframes footer-misprint{
+  0%,100%{translate:none;text-shadow:.032em .028em 0 var(--oxblood)}
+  12%{translate:-.03em .015em;text-shadow:.05em 0 var(--red),-.05em 0 var(--yellow)}
+  26%{translate:.035em -.012em;text-shadow:-.045em .02em var(--red),.04em -.02em var(--yellow)}
+  40%{translate:-.015em 0;text-shadow:.03em -.015em var(--ember),-.06em .015em var(--yellow)}
+  54%{translate:.02em .015em;text-shadow:-.035em 0 var(--red),.035em 0 var(--yellow)}
+  70%{translate:0 -.012em;text-shadow:.02em .01em var(--red),-.02em 0 var(--yellow)}
+  84%{translate:none;text-shadow:-.012em 0 var(--red),.012em 0 var(--yellow),.032em .028em 0 var(--oxblood)}
+}
 
-.footer .credits{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:clamp(42px,5cqi,76px) 7% 0;padding:0;border-top:1px solid var(--line)}
+.footer .credits{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:clamp(42px,5cqi,76px) 7% 0;padding:0;border-top:1px solid var(--line)}
 .footer .credit{position:relative;padding:24px 22px 28px;border-left:1px solid var(--line)}
 .footer .credit:first-child{border-left:0;padding-left:0}
 .footer .credit::before{content:"";position:absolute;left:0;right:0;top:-1px;height:2px;pointer-events:none;
@@ -278,14 +298,18 @@
   .ticket-panel{margin-top:0}
   .ticket-stage{width:min(100%,680px)}
 }
+@media(max-width:1100px) and (min-width:901px){
+  .footer .credits{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .footer .credit:nth-child(4){border-left:0;padding-left:0}
+  .footer .credit:nth-child(n+4){border-top:1px solid var(--line)}
+}
 @media(max-width:900px){
   .footer .credits{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .footer .credit:nth-child(3){border-left:0;padding-left:0}
+  .footer .credit:nth-child(odd){border-left:0;padding-left:0}
   .footer .credit:nth-child(n+3){border-top:1px solid var(--line)}
 }
 @media(max-width:600px){
   .tickets{padding-block:96px 104px;row-gap:46px}
-  .tickets-edge{height:30px}
   .tickets .section-label{margin-bottom:18px}
   #tickets-title{font-size:clamp(4rem,25vw,6.4rem)}
   .tickets-lede{margin-top:22px;font-size:.95rem}

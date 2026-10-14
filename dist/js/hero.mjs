@@ -1,56 +1,74 @@
-// Hero sun (Artboard 2, assets/hero-sun.webp): on load its rays grow outward from the centre, once.
-// The art is revealed through a clip-path polygon whose reach differs by angle: the sun is split into
-// angular lanes, each with its own delay and speed, so neighbouring rays shoot out at different moments.
-// Once every lane is out the clip is dropped, so nothing runs after the entrance.
-// css/hero.css keeps the sun hidden until this takes over, and reveals it anyway if this never runs.
+// The hero sun (Artboard 2, assets/hero-sun.webp), revealed once on load through a ragged clip-path polygon: the rays
+// draw in from the bottom-left and top-right corners and close on the centre, where the logo then lands (css/hero.css
+// times the type's entrance to it). The reveal is split into angular lanes with their own delay and speed, so
+// neighbouring rays move at different moments. Once it is complete the clip is dropped, so nothing runs afterwards.
+// The CSS keeps the sun hidden until this takes over, and reveals it anyway if this never runs.
 import { reducedMotion } from './core.mjs';
 
-const art = document.querySelector('.hero-art');
-if (art && !reducedMotion.matches) {
-  art.classList.add('is-rays');
-  art.style.clipPath = 'circle(0 at 50% 50%)';
-  // Start once the image can paint, so the first rays aren't spent on an empty box.
-  (art.decode ? art.decode() : Promise.resolve()).catch(() => {}).then(() => requestAnimationFrame(grow));
+const ease = t => 1 - Math.pow(1 - t, 3);
+const smooth = t => t * t * (3 - 2 * t);
+const clamp01 = t => Math.min(1, Math.max(0, t));
+
+// Lanes around an arc; each polygon vertex blends between its two nearest lanes so the edge stays seamless.
+function makeLanes(count, steps, from, to, timing) {
+  const lanes = Array.from({ length: count }, timing);
+  const offset = Math.random();
+  const vertices = Array.from({ length: steps + 1 }, (_, k) => {
+    const angle = from + (to - from) * k / steps;
+    const position = (k / steps) * count + offset;
+    const index = Math.floor(position);
+    const blend = smooth(clamp01((position - index - 0.3) / 0.4));
+    return { x: Math.cos(angle), y: Math.sin(angle), a: lanes[index % count], b: lanes[(index + 1) % count], blend };
+  });
+  return { lanes, vertices, end: Math.max(...lanes.map(lane => lane.delay + lane.duration)) };
 }
 
-function grow(start) {
-  const LANES = 30;
-  const STEPS = 180;          // polygon vertices around the circle
-  const FROM = 7, TO = 52;    // % of the box: the rays run from ~9% (the empty heart) to ~50% (their tips)
-  const ease = t => 1 - Math.pow(1 - t, 3);
-  const smooth = t => t * t * (3 - 2 * t);
-  const lanes = Array.from({ length: LANES }, () => ({ delay: Math.random() * 0.4, duration: 0.9 + Math.random() * 0.3 }));
-  const offset = Math.random();
-  // Each vertex sits between two lane centres; a narrow smoothstep keeps lanes distinct but seamless.
-  const vertices = Array.from({ length: STEPS }, (_, k) => {
-    const angle = (k / STEPS) * Math.PI * 2;
-    const position = (k / STEPS) * LANES + offset;
-    const index = Math.floor(position);
-    const blend = smooth(Math.min(1, Math.max(0, (position - index - 0.3) / 0.4)));
-    return { x: Math.cos(angle), y: Math.sin(angle), a: lanes[index % LANES], b: lanes[(index + 1) % LANES], blend };
-  });
-  const end = Math.max(...lanes.map(lane => lane.delay + lane.duration));
-  const reach = (lane, t) => FROM + (TO - FROM) * ease(Math.min(1, Math.max(0, (t - lane.delay) / lane.duration)));
-
-  // The whole sun unfurls a little as it opens, and burns at full strength until the type lands on it,
-  // then settles to its resting opacity (css/hero.css).
-  // (Per-keyframe easing: an easing on the whole effect would bring the fade forward.)
+function run(art, end, frame, settle) {
+  // The sun burns at full strength while it opens, then settles to its resting opacity (from the CSS).
+  // Per-keyframe easing: an easing on the whole effect would bring the fade forward.
   art.animate([
-    { rotate: '-12deg', scale: '.9', opacity: 1, easing: 'cubic-bezier(.22,1,.36,1)' },
+    { ...settle, opacity: 1, easing: 'cubic-bezier(.22,1,.36,1)' },
     { opacity: 1, offset: 0.6, easing: 'ease-in-out' },
     { rotate: '0deg', scale: '1', opacity: getComputedStyle(art).opacity }
   ], { duration: (end + 0.3) * 1000 });
-
-  const frame = now => {
+  const step = now => {
     const t = (now - start) / 1000;
     if (t >= end) { art.style.clipPath = ''; return; }
-    let points = '';
-    for (const v of vertices) {
-      const r = reach(v.a, t) + (reach(v.b, t) - reach(v.a, t)) * v.blend;
-      points += `${points ? ',' : ''}${(50 + r * v.x).toFixed(2)}% ${(50 + r * v.y).toFixed(2)}%`;
-    }
-    art.style.clipPath = `polygon(${points})`;
-    requestAnimationFrame(frame);
+    art.style.clipPath = `polygon(${frame(t)})`;
+    requestAnimationFrame(step);
   };
-  frame(start);
+  const start = performance.now();
+  step(start);
+}
+
+const pt = (x, y) => `${x.toFixed(2)}% ${y.toFixed(2)}%`;
+
+// Corners inward: two fronts sweep in from the bottom-left and top-right corners and meet over the centre.
+// One polygon traces both quarter-discs the same way round (joined by a zero-width bridge), so they union.
+function raysIn(art) {
+  const MAX = 112; // % of the box: far enough from each corner that the two fronts cover all of it
+  const timing = () => ({ delay: Math.random() * 0.3, duration: 1.3 + Math.random() * 0.4 });
+  const fronts = [
+    { cx: 0, cy: 100, ...makeLanes(12, 48, -Math.PI / 2, 0, timing) },
+    { cx: 100, cy: 0, ...makeLanes(12, 48, Math.PI / 2, Math.PI, timing) }
+  ];
+  const end = Math.max(...fronts.map(f => f.end));
+  const reach = (lane, t) => MAX * smooth(clamp01((t - lane.delay) / lane.duration));
+  run(art, end, t => fronts.map(f => [pt(f.cx, f.cy), ...f.vertices.map(v => {
+    const r = reach(v.a, t) + (reach(v.b, t) - reach(v.a, t)) * v.blend;
+    return pt(Math.min(101, Math.max(-1, f.cx + r * v.x)), Math.min(101, Math.max(-1, f.cy + r * v.y)));
+  }), pt(f.cx, f.cy)].join(',')).join(','), { rotate: '10deg', scale: '1.1' });
+}
+
+function arm(art) {
+  art.classList.add('is-rays');
+  art.style.clipPath = 'polygon(0 0,0 0,0 0)';
+  // Start once the image can paint, so the first rays aren't spent on an empty box.
+  return (art.decode ? art.decode() : Promise.resolve()).catch(() => {});
+}
+
+if (!reducedMotion.matches) {
+  const hero = document.querySelector('.hero-art');
+  if (hero) arm(hero).then(() => requestAnimationFrame(() => raysIn(hero)));
+
 }
