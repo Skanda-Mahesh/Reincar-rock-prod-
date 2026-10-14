@@ -72,6 +72,22 @@ window.addEventListener('resize', () => { measureRange(); onScroll(); }, { passi
 if ('ResizeObserver' in window) new ResizeObserver(() => { measureRange(); onScroll(); }).observe(document.body);
 measureRange();
 onScroll();
+// The header's small logo stays out of the way while the hero's big one is on screen (css/fx.css).
+const heroLogo = document.querySelector('.hero-logo');
+if (heroLogo && 'IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => header.classList.toggle('hero-logo-in', entry.isIntersecting), { rootMargin: '-80px 0px 0px 0px' }).observe(heroLogo);
+}
+// The footer wordmark's misprint shake plays once as it comes into view (css/ticket.css; hover and focus replay it).
+const footerMark = document.querySelector('.footer-wordmark');
+if (footerMark && !reduceMotion.matches && 'IntersectionObserver' in window) {
+  const shake = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    shake.disconnect();
+    setTimeout(() => footerMark.classList.add('is-misprint'), 250);
+  }, { threshold: 1 });
+  shake.observe(footerMark);
+  footerMark.addEventListener('animationend', () => footerMark.classList.remove('is-misprint'));
+}
 // Scroll reveals: [data-reveal] elements get .is-in (after their data-delay) once they enter the viewport.
 const revealTargets = [...document.querySelectorAll('[data-reveal]')];
 const show = el => el.classList.add('is-in');

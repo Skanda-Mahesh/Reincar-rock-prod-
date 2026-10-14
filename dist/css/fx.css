@@ -46,7 +46,12 @@ body.menu-open .site-header::after{opacity:0}
   position:relative;z-index:1;order:0;margin-right:auto;
   display:inline-flex;align-items:center;padding-block:4px;line-height:0;
 }
-.wordmark-logo{display:block;width:auto;height:calc(var(--header-h) - 8px);max-width:none;transition:filter .35s ease}
+.wordmark-logo{display:block;width:auto;height:calc(var(--header-h) - 8px);max-width:none;transition:filter .35s ease,opacity .45s ease,translate .45s var(--ease-out)}
+/* hidden while the hero's big logo is on screen (app.mjs toggles .hero-logo-in) */
+.site-header.hero-logo-in .wordmark{pointer-events:none}
+.site-header.hero-logo-in .wordmark-logo{opacity:0;translate:0 -8px}
+.site-header.hero-logo-in .wordmark:focus-visible{pointer-events:auto}
+.site-header.hero-logo-in .wordmark:focus-visible .wordmark-logo{opacity:1;translate:none}
 .wordmark:hover .wordmark-logo,.wordmark:focus-visible .wordmark-logo{filter:drop-shadow(0 0 12px rgb(255 106 31 / .45))}
 
 /* Slot order: wordmark, nav (desktop); wordmark, menu toggle (mobile). */

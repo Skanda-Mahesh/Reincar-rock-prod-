@@ -4,7 +4,7 @@
 // uses a pixel. Never put a Conversions API access token (or any other token) in this site: everything in
 // dist/ is served to the public and readable by anyone.
 (function () {
-  var PIXEL_ID = '1120059283935813'; // Events Manager > Data sources > your pixel > Settings > Pixel ID
+  var PIXEL_ID = '946873358077898'; // Events Manager > Data sources > your pixel > Settings > Pixel ID
   // Local previews would send fake visits into the pixel's data, so it only runs on the deployed site.
   var local = /^(localhost|127\.0\.0\.1|\[::1\])$|\.(localhost|test)$/.test(location.hostname);
   if (local || !/^\d{10,20}$/.test(PIXEL_ID) || window.fbq) return;

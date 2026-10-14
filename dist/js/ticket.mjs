@@ -1,7 +1,7 @@
 // Tickets centrepiece and footer finale. See js/core.mjs for the shared runtime.
 // 1) #tickets: a foil-printed paper ticket that springs into place, tilts toward the pointer with a moving
 //    specular glare (fine pointers), floats and rocks with scroll otherwise, and starts tearing its stub when
-//    the Book tickets link is hovered or focused.
+//    the Book tickets link is hovered or focused. On phones and touch screens a tap tears the stub off; it comes back 5 s later.
 // 2) footer: embers rise on a canvas behind it and part around the pointer; Back to top throws sparks.
 // Without JS, or under reduced motion, nothing here runs and the CSS shows the finished static states.
 import { reducedMotion, finePointer, smallScreen, clamp, damp, onFrame, pointer, scroll, visibility } from './core.mjs';
@@ -90,6 +90,40 @@ function initTicket() {
       tornTimer = setTimeout(() => stage.classList.remove('is-torn'), 1700);
     });
   }
+
+  // Phones and touch screens: a tap tears the stub off along the perforation and it drops away; five seconds later it
+  // flies back and snaps into place.
+  const stub = ticket.querySelector('.ticket-stub');
+  let tearing = false;
+  ticket.addEventListener('click', () => {
+    const touchy = smallScreen.matches || !finePointer.matches;
+    if (!touchy || tearing || !live || reducedMotion.matches || performance.now() / 1000 - liveAt < 1.8) return;
+    tearing = true;
+    const portrait = getComputedStyle(ticket).flexDirection === 'column';
+    // The perforation flares, the ticket jolts, the stub rips free and falls.
+    stage.classList.add('is-tearing');
+    setTimeout(() => stage.classList.remove('is-tearing'), 420);
+    rested = false; ty.v -= 160; rx.v -= 40; rz.v += portrait ? 10 : -14;
+    const fallen = portrait ? 'translate3d(9cqw,95cqw,0) rotate(26deg) rotateX(-40deg)' : 'translate3d(16cqw,48cqw,0) rotate(40deg) rotateY(-34deg)';
+    const fall = stub.animate([
+      { transform: 'none', easing: 'cubic-bezier(.2,.8,.3,1)' },
+      { transform: portrait ? 'translate3d(1.5cqw,4cqw,0) rotate(7deg) rotateX(-16deg)' : 'translate3d(4.6cqw,-2.6cqw,0) rotate(11deg) rotateY(-16deg)', offset: .3, easing: 'cubic-bezier(.55,0,.9,.5)' },
+      { transform: fallen, opacity: 0 }
+    ], { duration: 1150, fill: 'forwards' });
+    setTimeout(() => stage.classList.add('is-stubless'), 300);
+    fall.onfinish = () => setTimeout(() => {
+      // Back it comes: it rises into view, overshoots the seam a touch and snaps on; the ticket takes the knock.
+      fall.cancel();
+      stage.classList.remove('is-stubless');
+      const back = stub.animate([
+        { transform: portrait ? 'translate3d(0,26cqw,0) rotate(-8deg)' : 'translate3d(18cqw,0,0) rotate(9deg)', opacity: 0, easing: 'cubic-bezier(.2,.8,.3,1)' },
+        { transform: portrait ? 'translate3d(0,-1.2cqw,0) rotate(.8deg)' : 'translate3d(-1.2cqw,0,0) rotate(-.8deg)', opacity: 1, offset: .72, easing: 'cubic-bezier(.3,0,.5,1)' },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 700 });
+      setTimeout(() => { rested = false; ty.v += portrait ? 70 : 0; rz.v += portrait ? -4 : 6; stage.classList.add('is-tearing'); setTimeout(() => stage.classList.remove('is-tearing'), 260); }, 500);
+      back.onfinish = () => { tearing = false; };
+    }, 5000);
+  });
 
   onFrame((t, dt) => {
     if (reducedMotion.matches) {

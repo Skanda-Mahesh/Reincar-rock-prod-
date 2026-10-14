@@ -13,7 +13,7 @@
   isolation: isolate;
   overflow: clip;
   padding: 110px 7% 100px;
-  background: radial-gradient(90% 46% at 100% 0, rgba(101, 28, 24, .28), transparent 62%), var(--background);
+  background: linear-gradient(var(--background), rgba(14, 10, 8, 0) 140px), radial-gradient(90% 46% at 100% 0, rgba(101, 28, 24, .28), transparent 62%), var(--background);
 }
 @media (min-width: 1600px) { #lineup { padding-inline: max(7%, calc((100% - 1440px) / 2)); } }
 
