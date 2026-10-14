@@ -18,7 +18,7 @@ const rand = (min, max) => min + Math.random() * (max - min);
 const headerState = { hidden: false };
 function initHeader() {
   if (!header) return;
-  let lastY = scrollY, travel = 0, queued = false;
+  let lastY = scrollY, eventY = lastY, travel = 0, queued = false;
   const setHidden = value => {
     if (value === headerState.hidden) return;
     headerState.hidden = value;
@@ -26,7 +26,7 @@ function initHeader() {
   };
   const update = () => {
     queued = false;
-    const y = scrollY, dy = y - lastY;
+    const y = eventY, dy = y - lastY;
     lastY = y;
     if (!motionAllowed() || menuOpen() || header.contains(document.activeElement) || y < Math.max(160, innerHeight * 0.4)) {
       travel = 0;
@@ -38,7 +38,8 @@ function initHeader() {
     if (travel > 14) setHidden(true);
     else if (travel < -10) setHidden(false);
   };
-  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  // scrollY is read in the event itself: inside the frame, after other effects have written styles, it forces a restyle.
+  addEventListener('scroll', () => { eventY = scrollY; if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
   header.addEventListener('focusin', () => setHidden(false));
   // Reaching for the top edge with a mouse brings the bar back.
   addEventListener('pointermove', event => {
@@ -411,7 +412,8 @@ function initDecode() {
       scrolled away and drifts with scroll.
    --------------------------------------------------------------------------------------------- */
 function initAsh() {
-  if (!motionAllowed()) return;
+  // Phones skip the ash: redrawing a full-screen canvas every frame costs a full-screen GPU upload per frame.
+  if (!motionAllowed() || smallScreen.matches || !finePointer.matches) return;
   const canvas = document.createElement('canvas');
   canvas.className = 'fx-ash';
   canvas.setAttribute('aria-hidden', 'true');

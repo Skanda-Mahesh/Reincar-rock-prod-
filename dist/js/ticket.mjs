@@ -27,7 +27,7 @@ function initTicket() {
 
   // Entrance pose: tipped back, twisted and low; the springs carry it home once the stage is seen.
   const rx = body(54), ry = body(-28), rz = body(-9), ty = body(180), sc = body(.9);
-  let gx = 66, gy = 10, glare = .42, live = false, liveAt = 0, jolted = false, parked = false;
+  let gx = 66, gy = 10, glare = .42, live = false, liveAt = 0, jolted = false, parked = false, rested = false;
 
   section.classList.add('is-armed');
   const write = () => {
@@ -38,8 +38,9 @@ function initTicket() {
   write();
 
   // Geometry in document coordinates; the stage itself is never transformed, so its box is stable.
-  let box = { x: 0, y: 0, w: 1, h: 1 }, band = { y: 0, h: 1 };
+  let box = { x: 0, y: 0, w: 1, h: 1 }, band = { y: 0, h: 1 }, vh = innerHeight;
   const measure = () => {
+    vh = innerHeight;
     const r = stage.getBoundingClientRect(), s = section.getBoundingClientRect();
     box = { x: r.left + scrollX, y: r.top + scrollY, w: r.width || 1, h: r.height || 1 };
     band = { y: s.top + scrollY, h: s.height };
@@ -102,8 +103,12 @@ function initTicket() {
       return;
     }
     if (!seen.visible || !live) return;
+    // Phones and touch screens get the entrance, then a still ticket. The idle float rewrote the ticket's
+    // transform and six inherited custom properties every frame, restyling its whole subtree, which made
+    // scrolling stutter on phones. The stylesheet's defaults for those properties give the static glare.
+    const calm = smallScreen.matches || !finePointer.matches;
+    if (calm && rested) return;
 
-    const vh = innerHeight;
     const left = box.x - scrollX, top = box.y - scroll.y;
     const cx = left + box.w / 2, cy = top + box.h / 2;
     const tallCq = box.h / box.w * 100; // ticket height in cqw units
@@ -120,6 +125,8 @@ function initTicket() {
       tGx = clamp((pointer.x - left) / box.w * 100, -25, 125);
       tGy = clamp((pointer.y - top) / box.w * 100, -25, tallCq + 25);
       tGlare = Math.abs(lx) < .9 && Math.abs(ly) < .9 ? .74 : .52;
+    } else if (calm) {
+      tyR = 0; tx = 0; tz = 0; tLift = 0; tGx = 66; tGy = 10; tGlare = .42;
     } else {
       const a = small ? .45 : 1;
       tyR = Math.sin(t * .53) * 7 * a;
@@ -149,6 +156,11 @@ function initTicket() {
     const holo = .2 + Math.min(.5, Math.abs(fx) * .34 + Math.abs(fy) * .22);
 
     write();
+    if (calm) {
+      const still = [rx, ry, rz, ty, sc].every(b => Math.abs(b.v) < .02);
+      if (jolted && t - liveAt > 2.6 && still) rested = true;
+      return;
+    }
     const st = ticket.style;
     st.setProperty('--gx', f2(gx));
     st.setProperty('--gy', f2(gy));
@@ -163,6 +175,8 @@ function initFooter() {
   const footer = document.querySelector('.footer');
   const back = footer?.querySelector('.footer-embers');
   const fore = footer?.querySelector('.footer-sparks');
+  // Phones and touch screens skip the embers: redrawing a footer-sized canvas every frame is a GPU upload per frame.
+  if (smallScreen.matches || !finePointer.matches) return;
   const ctx = back?.getContext('2d');
   const fctx = fore?.getContext('2d');
   if (!ctx || !fctx) return;

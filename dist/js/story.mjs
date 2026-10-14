@@ -1,11 +1,13 @@
 // Story sections: the split-flap countdown board (+ VU ladder) and the kinetic festival poster
 // (stamped words, a vibrating LOUD., a spring-tilted ticket stub). Everything here is decoration: real text
 // stays in the DOM, the decorative layers are aria-hidden, and reduced motion gets finished, static states.
-import { reducedMotion, finePointer, clamp, damp, onFrame, pointer, scroll, visibility } from './core.mjs';
+import { reducedMotion, finePointer, smallScreen, clamp, damp, onFrame, pointer, scroll, visibility } from './core.mjs';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const still = () => reducedMotion.matches;
+// Phones and touch screens keep the one-shot entrances but skip effects that rewrite styles every frame.
+const calm = () => smallScreen.matches || !finePointer.matches;
 const loadedAt = performance.now();
 
 function make(tag, className, html) {
@@ -256,10 +258,14 @@ function initCountdown() {
     }
   }, { threshold: [0, 0.5] }).observe(strip);
 
+  let calmUntil = 0;
   onFrame((time, dt) => {
     if (still() || !seen.visible) return;
     let rolling = false;
     for (const group of groups) for (const cell of group.cells) if (cell.tick(dt)) rolling = true;
+    // On calm devices the meter reacts to the roll, then rests instead of idling every frame.
+    if (rolling) calmUntil = time + 1.6;
+    else if (calm() && time > calmUntil) return;
     vu.update(time, dt, rolling);
   });
 }
@@ -356,7 +362,8 @@ function initFestival() {
   stamper.observe(title);
 
   onFrame((time, dt) => {
-    if (still() || !seen.visible) return;
+    // Calm devices: the words still stamp in (CSS + the impact shake), but no per-frame drift or buzz.
+    if (still() || !seen.visible || calm()) return;
     // scroll-driven drift: the poster's lines slide against each other as the sheet passes
     const progress = clamp((vh - (box.y - scroll.y)) / (vh + box.h));
     const c = progress - 0.45;
