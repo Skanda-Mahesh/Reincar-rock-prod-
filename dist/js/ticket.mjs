@@ -1,11 +1,11 @@
 // Tickets centrepiece and footer finale. See js/core.mjs for the shared runtime.
 // 1) #tickets: a foil-printed paper ticket that springs into place, tilts toward the pointer with a moving
 //    specular glare (fine pointers), floats and rocks with scroll otherwise, and starts tearing its stub when
-//    the Book tickets link is hovered or focused. A faint glow pulses on sound.kick while sound is on.
+//    the Book tickets link is hovered or focused.
 // 2) footer: the giant REINCAROCK wordmark burns in (an ember front sweeps across, hot text cools to ash),
 //    then smoulders; embers rise on a canvas behind it (sparks fly on a second one in front) and part around the pointer.
 // Without JS, or under reduced motion, nothing here runs and the CSS shows the finished static states.
-import { reducedMotion, finePointer, smallScreen, clamp, damp, onFrame, pointer, scroll, sound, visibility } from './core.mjs';
+import { reducedMotion, finePointer, smallScreen, clamp, damp, onFrame, pointer, scroll, visibility } from './core.mjs';
 
 // Damped spring, semi-implicit Euler with substeps so long frames stay stable.
 const spring = (s, target, k, c, dt) => {
@@ -28,11 +28,11 @@ function initTicket() {
 
   // Entrance pose: tipped back, twisted and low; the springs carry it home once the stage is seen.
   const rx = body(54), ry = body(-28), rz = body(-9), ty = body(180), sc = body(.9);
-  let gx = 66, gy = 10, glare = .42, kick = 0, live = false, liveAt = 0, jolted = false, parked = false;
+  let gx = 66, gy = 10, glare = .42, live = false, liveAt = 0, jolted = false, parked = false;
 
   section.classList.add('is-armed');
   const write = () => {
-    ticket.style.transform = `translate3d(0,${f2(ty.x - kick * 5)}px,0) rotateX(${f2(rx.x)}deg) rotateY(${f2(ry.x)}deg) rotateZ(${f2(rz.x)}deg) scale(${(sc.x + kick * .012).toFixed(4)})`;
+    ticket.style.transform = `translate3d(0,${f2(ty.x)}px,0) rotateX(${f2(rx.x)}deg) rotateY(${f2(ry.x)}deg) rotateZ(${f2(rz.x)}deg) scale(${sc.x.toFixed(4)})`;
     const lift = Math.max(0, -ty.x);
     if (shadow) shadow.style.transform = `translate3d(${f2(-ry.x * 1.5)}px,${f2(rx.x * 1.3 + lift * .3 + 8)}px,0) scale(${(1 + lift * .003).toFixed(3)})`;
   };
@@ -143,13 +143,11 @@ function initTicket() {
     spring(ty, tLift, 90 * m, 11 * d, dt);
     spring(sc, 1, 150 * m, 14 * d, dt);
 
-    const k = sound.enabled ? sound.kick : 0;
-    kick = damp(kick, k, k > kick ? 28 : 5, dt);
     gx = damp(gx, tGx, 9, dt);
     gy = damp(gy, tGy, 9, dt);
     glare = damp(glare, tGlare, 6, dt);
     const fx = clamp(ry.x / 17, -1.4, 1.4), fy = clamp(rx.x / 12, -1.4, 1.4);
-    const holo = .2 + Math.min(.5, Math.abs(fx) * .34 + Math.abs(fy) * .22) + kick * .25;
+    const holo = .2 + Math.min(.5, Math.abs(fx) * .34 + Math.abs(fy) * .22);
 
     write();
     const st = ticket.style;
@@ -159,7 +157,6 @@ function initTicket() {
     st.setProperty('--fy', fy.toFixed(3));
     st.setProperty('--glare', f2(glare));
     st.setProperty('--holo', f2(holo));
-    stage.style.setProperty('--kick', kick.toFixed(3));
   });
 }
 
@@ -276,7 +273,7 @@ function initFooter() {
   } else finish();
 
   const seen = visibility(footer, '120px');
-  let ambient = 0, shed = 0, front = 0, lastKick = 0, wasVisible = false;
+  let ambient = 0, shed = 0, front = 0, wasVisible = false;
   const clearAll = () => {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, back.width, back.height);
     fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, fore.width, fore.height);
@@ -339,13 +336,6 @@ function initFooter() {
       const n = Math.min(3, pointer.speed / 500);
       for (let i = 0; i < n; i++) spawn(px, py, pointer.vx * .12 + rand(-30, 30), rand(-180, -60), rand(.5, 1.2), rand(.6, 1.3), 1, true);
     }
-
-    // Kick drum: a puff of embers off the coals.
-    const k = sound.enabled ? sound.kick : 0;
-    if (k > .62 && lastKick <= .62) {
-      for (let i = 0; i < (small ? 6 : 14); i++) spawn(Math.random() * W, H - rand(0, 30), rand(-30, 30), rand(-260, -140), rand(1.2, 2.6), rand(1, 2.2), 1);
-    }
-    lastKick = k;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);

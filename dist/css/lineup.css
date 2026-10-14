@@ -323,7 +323,7 @@
 #lineup.is-film .lineup-band.is-lit .band-mark { rotate: 180deg; }
 #lineup.is-film .lineup-band:focus-visible { outline-offset: -32px; }
 
-/* Tail: end of the reel */
+/* Tail: a blank end of the reel, so the last band can settle centred */
 #lineup.is-film .lineup-tail {
   flex: 0 0 34cqw;
   margin-left: 2cqw;
@@ -335,9 +335,6 @@
   padding: var(--safe-top) 3cqw var(--safe-bottom);
   background: radial-gradient(70% 60% at 0 50%, rgba(255, 106, 31, .14), transparent 70%), #0b0806;
 }
-#lineup.is-film .lineup-tail-deva { font-family: 'Rozha One', serif; font-size: min(30cqh, 16cqw); line-height: 1; color: var(--ochre); }
-#lineup.is-film .lineup-tail-date { font-family: var(--serif); font-size: min(13cqh, 8cqw); line-height: 1; color: transparent; -webkit-text-stroke: 1.2px rgba(243, 230, 207, .5); }
-#lineup.is-film .lineup-tail-copy { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
 
 /* Progress: 01 to 04 with an ember riding the film edge */
 #lineup.is-film .lineup-progress {

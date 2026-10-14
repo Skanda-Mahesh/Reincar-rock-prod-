@@ -105,27 +105,7 @@ if ('IntersectionObserver' in window && sectionLinks.length) {
   }, { rootMargin: '-45% 0px -50% 0px' });
   sectionLinks.forEach(link => spy.observe(document.querySelector(link.hash)));
 }
-// FAQ: animate <details> height on open/close; native toggling (instant) is kept for reduced motion.
-if (!reduceMotion.matches) document.querySelectorAll('.faq-list details').forEach(details => {
-  const summary = details.querySelector('summary');
-  let motion = null;
-  details.classList.add('js-faq');
-  details.classList.toggle('is-open', details.open);
-  summary.addEventListener('click', event => {
-    event.preventDefault();
-    const opening = !details.classList.contains('is-open');
-    details.classList.toggle('is-open', opening);
-    const from = details.offsetHeight;
-    motion?.cancel();
-    details.open = true;
-    details.style.overflow = 'hidden';
-    const borders = details.offsetHeight - details.clientHeight;
-    const to = (opening ? details.scrollHeight : summary.offsetHeight) + borders;
-    motion = details.animate({ height: [`${from}px`, `${to}px`] }, { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
-    motion.onfinish = () => { details.open = opening; details.style.overflow = ''; motion = null; };
-  });
-});
 // Effect modules (js/*.mjs) load independently, so one failing effect can't take down the others.
-for (const name of ['fx', 'hero', 'sound', 'story', 'lineup', 'ticket']) {
+for (const name of ['fx', 'story', 'lineup', 'ticket']) {
   import(`./js/${name}.mjs`).catch(error => console.error(`[${name}.mjs]`, error));
 }

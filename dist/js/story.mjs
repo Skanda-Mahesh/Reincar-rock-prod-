@@ -1,8 +1,7 @@
-// Story sections: the split-flap countdown board (+ VU ladder), the kinetic festival poster
-// (stamped words, a vibrating LOUD., a spring-tilted ticket stub), the scroll-velocity ticker tapes
-// and a slow parallax in the venue hum band. Everything here is decoration: real text stays in the
-// DOM, the decorative layers are aria-hidden, and reduced motion gets finished, static states.
-import { reducedMotion, finePointer, clamp, damp, onFrame, pointer, scroll, sound, visibility } from './core.mjs';
+// Story sections: the split-flap countdown board (+ VU ladder) and the kinetic festival poster
+// (stamped words, a vibrating LOUD., a spring-tilted ticket stub). Everything here is decoration: real text
+// stays in the DOM, the decorative layers are aria-hidden, and reduced motion gets finished, static states.
+import { reducedMotion, finePointer, clamp, damp, onFrame, pointer, scroll, visibility } from './core.mjs';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -97,7 +96,7 @@ function flapCell(initial) {
   return cell;
 }
 
-// VU ladder: idles like a drone, slams while the board rolls, follows the sound bus when sound is on.
+// VU ladder: idles like a drone and slams while the board rolls.
 function vuMeter(strip) {
   const meter = $('.vu-meter', strip), lit = $('.vu-lit', strip), peakMark = $('.vu-peak', strip);
   const inert = { kick() {}, update() {} };
@@ -114,7 +113,6 @@ function vuMeter(strip) {
     kick(amount) { boost = Math.max(boost, amount); },
     update(time, dt, rolling) {
       let target = 0.24 + 0.06 * Math.sin(time * 1.7) + 0.04 * Math.sin(time * 4.3 + 1.2) + (Math.random() - 0.5) * 0.05;
-      if (sound.enabled) target = 0.08 + sound.level * 1.15 + sound.kick * 0.3;
       if (rolling) target = Math.max(target, 0.72 + Math.random() * 0.24);
       target = clamp(Math.max(target, boost));
       boost = damp(boost, 0, 2.6, dt);
@@ -321,7 +319,7 @@ function initFestival() {
   let box = { y: 0, h: 1 }, vw = innerWidth, vh = innerHeight;
   onMeasure(() => { box = docBox(section); vw = innerWidth; vh = innerHeight; });
 
-  let live = false, punch = 0, buzz = 0, nextThump = 0, lastKick = 0, ringIndex = 0;
+  let live = false, punch = 0, buzz = 0, nextThump = 0, ringIndex = 0;
   const drift = { h: 0, r: 0, l: 0, hi: 0 };
 
   function thump(strength) {
@@ -372,16 +370,9 @@ function initFestival() {
     rock.style.transform = `translate3d(${drift.r.toFixed(1)}px,0,0)`;
     hindi.style.transform = `translate3d(0,${(-drift.hi * 90).toFixed(1)}px,0) rotate(${(drift.hi * 14).toFixed(2)}deg)`;
 
-    // LOUD.: a speaker cone. Buzzes on its own; with sound on it follows level and punches on kicks.
-    const on = sound.enabled;
-    const kick = on ? sound.kick : 0;
-    const level = on ? sound.level : 0;
-    if (live) {
-      if (on) { if (kick > 0.5 && lastKick <= 0.5) thump(0.5 + kick * 0.6); }
-      else if (time > nextThump) { thump(0.7); nextThump = time + 2.4; }
-    }
-    lastKick = kick;
-    buzz = damp(buzz, live ? 0.005 + level * 0.03 : 0, 6, dt);
+    // LOUD.: a speaker cone that buzzes and punches every few seconds.
+    if (live && time > nextThump) { thump(0.7); nextThump = time + 2.4; }
+    buzz = damp(buzz, live ? 0.005 : 0, 6, dt);
     punch = damp(punch, 0, 6.5, dt);
     const vib = (Math.sin(time * 82) + Math.sin(time * 131 + 1.3) * 0.5) * buzz;
     const jx = (Math.random() - 0.5) * buzz * 70;
@@ -398,74 +389,6 @@ function initFestival() {
   });
 }
 
-/* ------------------------------------------------------------------ */
-/* 3. Ticker tapes: base drift, speed + skew from scroll velocity,     */
-/*    direction flips when the reader scrolls back up                  */
-/* ------------------------------------------------------------------ */
-function initTicker() {
-  const wrap = $('.ticker-wrap');
-  if (!wrap || still()) return;
-  const rows = $$('.ticker', wrap).map((row, i) => ({
-    row, track: $('.ticker-track', row), halves: $$('.ticker-half', row), sign: i % 2 ? -1 : 1, x: 0, w: 0, hover: false
-  })).filter(r => r.track && r.halves.length === 2);
-  if (!rows.length) return;
-  wrap.classList.add('is-driven');
-  const seen = visibility(wrap, '200px');
-  for (const r of rows) {
-    r.row.addEventListener('pointerenter', () => { r.hover = true; });
-    r.row.addEventListener('pointerleave', () => { r.hover = false; });
-  }
-  onMeasure(() => {
-    for (const r of rows) {
-      const [first] = r.halves;
-      // one half must always be wider than the viewport, or the loop would show a gap
-      while (first.offsetWidth && first.offsetWidth < innerWidth * 1.15 && first.childElementCount < 300) {
-        for (const half of r.halves) half.append(...[...half.children].map(node => node.cloneNode(true)));
-      }
-      const w = first.offsetWidth;
-      if (!w) continue;
-      r.x = r.w ? (r.x / r.w) * w : -w * (r.sign > 0 ? 0.08 : 0.41);
-      r.w = w;
-    }
-  });
-  let direction = 1, heading = 1, boost = 0, skew = 0, slow = 0;
-  onFrame((time, dt) => {
-    if (still() || !seen.visible) return;
-    const v = scroll.velocity;
-    if (v < -25) direction = -1;
-    else if (v > 25) direction = 1;
-    heading = damp(heading, direction, 4, dt);
-    boost = damp(boost, Math.min(Math.abs(v) * 0.5, 2400), 5, dt);
-    skew = damp(skew, clamp(v / 220, -10, 10), 6, dt);
-    slow = damp(slow, rows.some(r => r.hover) ? 1 : 0, 5, dt);
-    const speed = 64 * (1 - slow * 0.8) + boost;
-    for (const r of rows) {
-      if (!r.w) continue;
-      r.x -= speed * heading * r.sign * dt;
-      r.x = ((r.x % r.w) - r.w) % r.w;
-      r.track.style.transform = `translate3d(${r.x.toFixed(2)}px,0,0) skewX(${(skew * r.sign).toFixed(2)}deg)`;
-    }
-  });
-}
-
-/* ------------------------------------------------------------------ */
-/* 4. Venue: the ghost Devanagari drifts slowly behind the hum band    */
-/* ------------------------------------------------------------------ */
-function initVenue() {
-  const ghost = $('#venue .venue-hum-ghost');
-  if (!ghost || still()) return;
-  const band = ghost.parentElement;
-  const seen = visibility(band, '100px');
-  let box = { y: 0, h: 1 }, vw = innerWidth, vh = innerHeight, x = 0;
-  onMeasure(() => { box = docBox(band); vw = innerWidth; vh = innerHeight; });
-  onFrame((time, dt) => {
-    if (still() || !seen.visible) return;
-    const progress = clamp((vh - (box.y - scroll.y)) / (vh + box.h));
-    x = damp(x, (0.5 - progress) * vw * 0.16, 6, dt);
-    ghost.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
-  });
-}
-
-for (const init of [initCountdown, initFestival, initTicker, initVenue]) {
+for (const init of [initCountdown, initFestival]) {
   try { init(); } catch (error) { console.error('[story.mjs]', error); }
 }

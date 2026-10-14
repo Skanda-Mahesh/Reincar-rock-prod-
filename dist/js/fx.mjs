@@ -1,6 +1,6 @@
 // fx effects: the connective tissue. Header hide/reveal, the ember cursor, magnetic buttons,
 // Devanagari label decode and drifting ash. Styles live in css/fx.css; the shared runtime is js/core.mjs.
-import { reducedMotion, finePointer, smallScreen, clamp, lerp, damp, mapRange, onFrame, pointer, scroll, sound } from './core.mjs';
+import { reducedMotion, finePointer, smallScreen, clamp, lerp, damp, mapRange, onFrame, pointer, scroll } from './core.mjs';
 
 const root = document.documentElement;
 const body = document.body;
@@ -98,11 +98,6 @@ function describe(target) {
   const custom = target.getAttribute('data-cursor');
   if (custom) return custom === 'none' ? ['hidden', ''] : ['label', custom];
   if (target.matches('a[href*="skillboxes.com"]')) return ['label', 'Tickets ↗'];
-  if (target.matches('.faq-list summary')) {
-    const details = target.parentElement;
-    const open = details.classList.contains('js-faq') ? details.classList.contains('is-open') : details.open;
-    return ['label', open ? 'Close' : 'Open'];
-  }
   if (target.getAttribute('href') === '#' && !target.closest('.site-header')) return ['label', 'Top ↑'];
   return ['link', ''];
 }
@@ -181,15 +176,14 @@ function initCursor() {
     rx = damp(rx, tx, 15, dt);
     ry = damp(ry, ty, 15, dt);
     const lagX = tx - rx, lagY = ty - ry;
-    const kick = sound.enabled ? sound.kick * 0.22 : 0;
-    // At rest (pointer still, ring settled, no kick) there is nothing to write.
-    if (x === lastX && y === lastY && Math.abs(lagX) + Math.abs(lagY) < 0.02 && kick < 0.001 && settled) return;
-    settled = Math.abs(lagX) + Math.abs(lagY) < 0.02 && kick < 0.001;
+    // At rest (pointer still, ring settled) there is nothing to write.
+    if (x === lastX && y === lastY && Math.abs(lagX) + Math.abs(lagY) < 0.02 && settled) return;
+    settled = Math.abs(lagX) + Math.abs(lagY) < 0.02;
     lastX = x; lastY = y;
     const stretch = Math.min(Math.hypot(lagX, lagY) / 110, state === 'idle' ? 0.34 : 0.1);
     const angle = Math.atan2(lagY, lagX);
     dot.style.transform = `translate3d(${x}px,${y}px,0)`;
-    ring.style.transform = `translate3d(${rx.toFixed(2)}px,${ry.toFixed(2)}px,0) rotate(${angle.toFixed(3)}rad) scale(${(1 + stretch + kick).toFixed(3)},${(1 - stretch * 0.45 + kick).toFixed(3)})`;
+    ring.style.transform = `translate3d(${rx.toFixed(2)}px,${ry.toFixed(2)}px,0) rotate(${angle.toFixed(3)}rad) scale(${(1 + stretch).toFixed(3)},${(1 - stretch * 0.45).toFixed(3)})`;
     label.style.transform = `translate3d(${rx.toFixed(2)}px,${ry.toFixed(2)}px,0)`;
   }
 
@@ -414,7 +408,7 @@ function initDecode() {
 
 /* ---------------------------------------------------------------------------------------------
    5. Ash: a few dozen flecks and the odd ember on one fixed canvas. It fades in once the hero has
-      scrolled away (the hero has its own fire), drifts with scroll, and flares on the kick drum.
+      scrolled away and drifts with scroll.
    --------------------------------------------------------------------------------------------- */
 function initAsh() {
   if (!motionAllowed()) return;
@@ -460,20 +454,19 @@ function initAsh() {
     ctx.clearRect(0, 0, width, height);
     drawn = true;
     const drift = clamp(scroll.velocity, -2500, 2500) * dt;
-    const heat = sound.enabled ? sound.level * 0.6 + sound.kick : 0;
     for (const f of flecks) {
       f.phase += dt * f.sway;
       f.x += (f.vx + Math.sin(f.phase) * 9 * f.sway) * dt;
-      f.y += f.vy * dt * (f.ember ? 1 + heat : 1) - drift * (f.ember ? 0.1 : 0.18);
+      f.y += f.vy * dt - drift * (f.ember ? 0.1 : 0.18);
       if (f.y > height + 12) { f.y = -12; f.x = rand(0, width); }
       else if (f.y < -12) { f.y = height + 12; f.x = rand(0, width); }
       if (f.x < -12) f.x = width + 12; else if (f.x > width + 12) f.x = -12;
       if (f.ember) {
         const flicker = 0.75 + 0.25 * Math.sin(time * 9 + f.phase * 3);
-        ctx.globalAlpha = Math.min(1, f.alpha * flicker * fade * (1 + heat));
+        ctx.globalAlpha = Math.min(1, f.alpha * flicker * fade);
         ctx.fillStyle = '#ff6a1f';
         ctx.beginPath(); ctx.arc(f.x, f.y, f.size * 2.6, 0, Math.PI * 2); ctx.globalAlpha *= 0.18; ctx.fill();
-        ctx.globalAlpha = Math.min(1, f.alpha * flicker * fade * (1 + heat));
+        ctx.globalAlpha = Math.min(1, f.alpha * flicker * fade);
         ctx.fillStyle = '#ffc48a';
         ctx.beginPath(); ctx.arc(f.x, f.y, f.size * 0.7, 0, Math.PI * 2); ctx.fill();
       } else {

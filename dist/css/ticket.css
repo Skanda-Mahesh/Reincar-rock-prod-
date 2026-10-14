@@ -65,7 +65,7 @@
   container:ticket/inline-size;perspective:1300px;perspective-origin:50% 45%}
 .ticket-glow{position:absolute;inset:-30% -22%;z-index:-2;pointer-events:none;
   background:radial-gradient(closest-side,rgba(255,106,31,.5),rgba(155,42,28,.26) 48%,rgba(101,28,24,0));
-  opacity:calc(.42 + var(--kick,0) * .58);animation:tkBreathe 6.5s ease-in-out infinite alternate}
+  opacity:.42;animation:tkBreathe 6.5s ease-in-out infinite alternate}
 .ticket-shadow{position:absolute;left:3%;right:3%;top:18%;bottom:-13%;z-index:-1;pointer-events:none;transform-origin:50% 0;
   background:radial-gradient(closest-side,rgba(12,5,3,.74),rgba(12,5,3,.36) 55%,rgba(12,5,3,0))}
 .ticket{--gx:66;--gy:10;--fx:0;--fy:0;--holo:.3;--glare:.42;--n:2.5cqw;--main:76%;

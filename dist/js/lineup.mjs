@@ -4,7 +4,7 @@
 // parallax, a burn-in on each print and a stamp/ignite as each frame lands.
 // Everywhere else (narrow, touch, reduced motion) it stays a stack of band cards with one-shot reveals.
 // Styles: css/lineup.css (#lineup.is-film / #lineup.is-stack).
-import { reducedMotion, finePointer, clamp, damp, onFrame, scroll, sound } from './core.mjs';
+import { reducedMotion, finePointer, clamp, damp, onFrame, scroll } from './core.mjs';
 
 const section = document.getElementById('lineup');
 const stage = section?.querySelector('.lineup-stage');
@@ -226,7 +226,6 @@ function init() {
     const dpr = devicePixelRatio || 1;
     const px = v => `${Math.round(v * dpr) / dpr}px`;
     const pan = Math.round(x * dpr) / dpr;
-    const kick = sound.enabled ? clamp(sound.kick || 0) : 0;
 
     write(film, 'transform', `translate3d(${-pan}px,0,0)`);
 
@@ -254,16 +253,15 @@ function init() {
       const distance = Math.abs(rel);
       if (distance > 1.4) return; // off-screen: leave the last state in place
       const arrive = clamp((0.95 - rel) / 0.75);
-      const pulse = i === current ? kick : 0;
       // Depth: the frame itself is the far plane; ring, numerals, print and logo ride progressively faster.
       // Leading layers only ever spill past the frame edge that is off-screen, so the clipping never shows.
-      write(band.ring, 'transform', `translate3d(${px(rel * vw * 0.04)},0,0) rotate(${(rel * -30).toFixed(2)}deg)${pulse ? ` scale(${(1 + pulse * 0.025).toFixed(4)})` : ''}`);
-      write(band.num, 'transform', `translate3d(${px(rel * vw * 0.08)},0,0)${pulse ? ` scale(${(1 + pulse * 0.035).toFixed(4)})` : ''}`);
+      write(band.ring, 'transform', `translate3d(${px(rel * vw * 0.04)},0,0) rotate(${(rel * -30).toFixed(2)}deg)`);
+      write(band.num, 'transform', `translate3d(${px(rel * vw * 0.08)},0,0)`);
       write(band.print, 'transform', `translate3d(${px(rel * vw * 0.13)},${px(distance * sh * 0.05)},0) rotate(${(rel * -4).toFixed(3)}deg)`);
       write(band.logo, 'transform', `translate3d(${px(rel * vw * 0.2)},0,0)`);
       // The char cover burns off the print, left to right, as the frame comes in.
       write(band.burn, 'transform', `translate3d(${(-9 + arrive * 109).toFixed(2)}%,0,0)`);
-      write(band.heat, 'opacity', Math.min(1, clamp(1 - distance * 1.7) * 0.85 + pulse * 0.5).toFixed(3));
+      write(band.heat, 'opacity', (clamp(1 - distance * 1.7) * 0.85).toFixed(3));
       if (!band.lit && arrive > 0.62) { band.lit = true; band.el.classList.add('is-lit'); }
       else if (band.lit && arrive < 0.08) { band.lit = false; band.el.classList.remove('is-lit'); }
     });
@@ -272,7 +270,6 @@ function init() {
     write(progress.el, 'opacity', clamp((index + 1) * 2).toFixed(3));
     write(progress.fill, 'transform', `scaleX(${p.toFixed(4)})`);
     write(progress.run, 'transform', `translate3d(${(p * 100).toFixed(3)}%,0,0)`);
-    write(progress.ember, 'transform', kick > 0.02 ? `scale(${(1 + kick * 0.8).toFixed(3)})` : 'none');
   }
 
   // Keyboard: tabbing onto a band frame scrolls the page to where that frame sits centred.

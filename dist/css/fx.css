@@ -48,14 +48,9 @@ body.menu-open .site-header::after{opacity:0}
 .wordmark:hover .wordmark-dot,.wordmark:focus-visible .wordmark-dot{color:var(--ember);text-shadow:0 0 14px rgb(255 106 31 / .7)}
 .wordmark:focus-visible{animation:misprint .55s steps(1) 1}
 
-/* Slot order: wordmark, nav, sound toggle (desktop); wordmark, sound toggle, menu toggle (mobile). */
+/* Slot order: wordmark, nav (desktop); wordmark, menu toggle (mobile). */
 .site-header nav{order:1}
-.site-header>.sound-slot{order:2;position:relative;z-index:1;margin-left:0}
 .site-header>.menu-toggle{order:3}
-@media (min-width:901px){
-  /* hairline between the nav and the sound toggle */
-  .site-header nav::after{content:"";align-self:center;width:1px;height:22px;margin-left:clamp(0px,.8vw,12px);background:var(--line)}
-}
 
 /* Desktop nav */
 .site-header nav{

@@ -1,5 +1,5 @@
 // Shared runtime for the effect modules in js/: motion preference, one requestAnimationFrame loop,
-// pointer and scroll state, and the sound bus that js/sound.mjs writes and the visual modules read.
+// and pointer and scroll state.
 const root = document.documentElement;
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 // ?reduced-motion in the URL forces the reduced branch, for testing without OS settings.
@@ -24,9 +24,6 @@ export const mapRange = (value, inMin, inMax, outMin, outMax) => lerp(outMin, ou
 export const pointer = { x: innerWidth / 2, y: innerHeight / 2, nx: 0, ny: 0, vx: 0, vy: 0, speed: 0, active: false };
 // y in px, velocity in px per second (smoothed), progress 0..1 over the whole page.
 export const scroll = { y: scrollY, velocity: 0, progress: 0 };
-// Written by js/sound.mjs every frame while sound is on; dispatches 'change' when toggled.
-// level, bass and kick are 0..1; waveform is the analyser's latest time-domain buffer (or null).
-export const sound = Object.assign(new EventTarget(), { enabled: false, level: 0, bass: 0, kick: 0, waveform: null });
 
 addEventListener('pointermove', event => {
   pointer.x = event.clientX;
