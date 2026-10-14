@@ -1,11 +1,14 @@
-/* css/fx.css: the connective tissue. Header, mobile menu, ember cursor, magnetic buttons,
-   Devanagari label decode and page atmosphere. Loaded right after styles.css.
+/* css/fx.css: the connective tissue. Header, mobile menu, magnetic buttons,
+   label decode and page atmosphere. Loaded right after styles.css.
    JS lives in js/fx.mjs. Everything decorative here is aria-hidden and pointer-events:none. */
 
 /* ==========================================================================
    Header: transparent over the hero, a solid soot bar once scrolled,
    hides on scroll down (js adds .fx-hide) and returns on scroll up.
    ========================================================================== */
+/* A taller bar than the old text wordmark needed, so the winged logo reads at a glance */
+:root{--header-h:96px}
+@media (max-width:900px){:root{--header-h:80px}}
 .site-header{
   position:fixed;top:0;left:0;right:0;z-index:50;
   min-height:var(--header-h);padding:0 clamp(16px,4.5vw,64px);
@@ -38,15 +41,13 @@ body.menu-open .site-header{translate:none;transition:none}
 }
 body.menu-open .site-header::after{opacity:0}
 
-/* Wordmark */
+/* Wordmark: the winged REINCAROCK logo (assets/reincarock-logo.webp, white on transparent) */
 .wordmark{
   position:relative;z-index:1;order:0;margin-right:auto;
-  display:inline-flex;align-items:center;gap:.45em;padding-block:10px;
-  font-family:var(--serif);font-size:clamp(1.3rem,1.75vw,1.7rem);line-height:1;letter-spacing:.01em;white-space:nowrap;
+  display:inline-flex;align-items:center;padding-block:4px;line-height:0;
 }
-.wordmark-dot{padding-left:0;font-size:.72em;line-height:1;color:var(--red);transform-origin:50% 50%;transition:color .3s ease,text-shadow .3s ease}
-.wordmark:hover .wordmark-dot,.wordmark:focus-visible .wordmark-dot{color:var(--ember);text-shadow:0 0 14px rgb(255 106 31 / .7)}
-.wordmark:focus-visible{animation:misprint .55s steps(1) 1}
+.wordmark-logo{display:block;width:auto;height:calc(var(--header-h) - 8px);max-width:none;transition:filter .35s ease}
+.wordmark:hover .wordmark-logo,.wordmark:focus-visible .wordmark-logo{filter:drop-shadow(0 0 12px rgb(255 106 31 / .45))}
 
 /* Slot order: wordmark, nav (desktop); wordmark, menu toggle (mobile). */
 .site-header nav{order:1}
@@ -55,25 +56,13 @@ body.menu-open .site-header::after{opacity:0}
 /* Desktop nav */
 .site-header nav{
   display:flex;align-items:center;gap:clamp(14px,2.1vw,34px);
-  font-size:.72rem;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;font-weight:400;
+  font-size:.8125rem;line-height:1.2;letter-spacing:.12em;text-transform:uppercase;font-weight:400;
 }
 .site-header nav>a:not(.button){
   position:relative;display:inline-flex;align-items:flex-start;padding-block:12px;
-  color:var(--muted);transition:color .3s ease;
+  color:#d9c7a8;transition:color .3s ease;
 }
 .site-header nav>a:not(.button):hover,.site-header nav>a[aria-current]{color:var(--text)}
-/* Devanagari number words (एक, दो, तीन, चार). On desktop they float in above the link on hover
-   and stay above the current section's link; in the mobile menu they sit beside each link. */
-.nav-num{
-  position:absolute;left:50%;bottom:calc(100% - 9px);
-  font-family:'Rozha One',serif;font-size:1.25em;line-height:1;letter-spacing:0;text-transform:none;white-space:nowrap;
-  color:var(--ochre);opacity:0;translate:-50% 6px;pointer-events:none;
-  transition:color .3s ease,opacity .3s ease,translate .5s var(--ease-spring);
-}
-@media (min-width:901px){
-  .site-header nav>a:hover .nav-num,.site-header nav>a:focus-visible .nav-num,.site-header nav>a[aria-current] .nav-num{opacity:1;translate:-50% 0}
-}
-.site-header nav>a[aria-current] .nav-num{color:var(--ember)}
 .nav-text{position:relative}
 /* A dry-brush stroke that draws in from the left and wipes out to the right. */
 .nav-text::after{
@@ -91,7 +80,7 @@ body.menu-open .site-header::after{opacity:0}
 .site-header .nav-ticket{
   position:relative;overflow:hidden;isolation:isolate;gap:.6em;
   min-height:42px;padding:10px 18px;margin-left:clamp(0px,.6vw,10px);
-  font-size:.72rem;letter-spacing:.14em;background:var(--red);border:1px solid var(--red);color:var(--text);
+  font-size:.78rem;letter-spacing:.12em;background:var(--red);border:1px solid var(--red);color:var(--text);
   transition:color .35s ease,border-color .35s ease,box-shadow .4s ease,scale .2s ease;
 }
 .site-header .nav-ticket::before{
@@ -192,7 +181,6 @@ body.menu-open .site-header::after{opacity:0}
     color:var(--text);
   }
   html.js .site-header nav>a:first-child{border-top:1px solid var(--line)}
-  html.js .site-header .nav-num{position:static;flex:none;width:2.6em;padding-top:.45em;font-size:clamp(1rem,3.8vw,1.35rem);line-height:1.3;translate:none;opacity:1}
   html.js .site-header .nav-text::after{bottom:-.02em;height:.14em}
   html.js .site-header nav>a[aria-current] .nav-text{text-shadow:0 0 28px rgb(255 106 31 / .45)}
   html.js .site-header nav>.nav-ticket{margin:clamp(20px,4svh,36px) 0 0;width:100%;min-height:58px;font-size:.8rem}
@@ -200,11 +188,10 @@ body.menu-open .site-header::after{opacity:0}
     display:flex;flex-direction:column;gap:4px;margin-top:auto;padding-top:clamp(18px,4svh,40px);
     font-size:.66rem;line-height:1.5;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
   }
-  .nav-meta-hi{font-family:'Rozha One',serif;font-size:clamp(2.8rem,16vw,6.5rem);line-height:1.15;letter-spacing:0;text-transform:none;color:var(--red-muted)}
 }
 @media (max-width:380px){
   .site-header{gap:8px}
-  .wordmark{font-size:1.18rem;gap:.35em}
+  .wordmark-logo{height:calc(var(--header-h) - 14px)}
   .menu-toggle{gap:8px;padding-left:4px}
   .menu-toggle-icon{width:28px;height:28px}
 }
@@ -217,69 +204,14 @@ body.menu-open .site-header::after{opacity:0}
 .button.fx-magnetic{transition:background-color .3s ease,border-color .3s ease,color .3s ease,box-shadow .4s ease,scale .25s var(--ease-spring)}
 
 /* ==========================================================================
-   Ember cursor (fine pointer + motion only; js adds html.fx-cursor-on)
-   ========================================================================== */
-html.fx-cursor-on,html.fx-cursor-on *{cursor:none!important}
-.fx-cursor{
-  position:fixed;left:0;top:0;width:0;height:0;z-index:2147483000;pointer-events:none;
-  opacity:0;transition:opacity .35s ease;
-  --c-dot:var(--ember);--c-ring:rgb(243 230 207 / .5);--c-hot:var(--ember);--c-glow:rgb(255 106 31 / .24);
-  --c-chip:var(--paper);--c-ink:var(--black);
-  --s:1;--p:1;
-}
-html.fx-cursor-on .fx-cursor{opacity:1}
-.fx-cursor[data-tone="light"]{--c-dot:var(--red);--c-ring:rgb(26 18 13 / .55);--c-hot:var(--red);--c-glow:rgb(155 42 28 / .14);--c-chip:var(--black);--c-ink:var(--paper)}
-.fx-cursor[data-tone="red"]{--c-dot:var(--yellow);--c-ring:rgb(243 230 207 / .62);--c-hot:var(--yellow);--c-glow:rgb(242 178 0 / .18);--c-chip:var(--black);--c-ink:var(--paper)}
-.fx-cursor[data-state="link"]{--s:1.55}
-.fx-cursor[data-state="label"]{--s:1.9}
-.fx-cursor[data-state="hidden"]{--s:0}
-.fx-cursor.is-down{--p:.78}
-.fx-cursor__ring,.fx-cursor__label,.fx-cursor__dot{position:absolute;left:0;top:0;will-change:transform}
-.fx-cursor__ring-shape{
-  position:absolute;left:-21px;top:-21px;width:42px;height:42px;border-radius:50%;
-  border:1px solid var(--c-ring);
-  background:radial-gradient(circle,var(--c-glow),transparent 70%);
-  scale:calc(var(--s) * var(--p));
-  transition:scale .55s var(--ease-spring),border-color .3s ease,background .3s ease;
-}
-.fx-cursor[data-state="link"] .fx-cursor__ring-shape,.fx-cursor[data-state="label"] .fx-cursor__ring-shape{border-color:var(--c-hot);box-shadow:0 0 18px -4px var(--c-glow),inset 0 0 12px -6px var(--c-hot)}
-.fx-cursor.is-down .fx-cursor__ring-shape{transition-duration:.12s,.3s,.3s}
-.fx-cursor__dot::before{
-  content:"";position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;
-  background:var(--c-dot);box-shadow:0 0 10px 1px var(--c-glow),0 0 3px var(--c-dot);
-  transition:scale .35s var(--ease-spring),background-color .3s ease;
-}
-.fx-cursor[data-state="link"] .fx-cursor__dot::before,.fx-cursor[data-state="label"] .fx-cursor__dot::before{scale:.55}
-.fx-cursor[data-state="hidden"] .fx-cursor__dot::before{scale:0}
-.fx-cursor.is-down .fx-cursor__dot::before{scale:1.5}
-/* Context label: a little ticket stub hanging off the ring, never covering the target's own text. */
-.fx-cursor__chip{
-  position:absolute;left:0;top:0;translate:34px 30px;rotate:-4deg;transform-origin:0 0;
-  padding:6px 11px 5px;white-space:nowrap;
-  font:400 .64rem/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;
-  background:var(--c-chip);color:var(--c-ink);box-shadow:0 10px 22px -10px #000c;
-  -webkit-mask:radial-gradient(circle at 0 50%,#0000 3.5px,#000 4px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 3.5px,#000 4px) right/51% 100% no-repeat;
-  mask:radial-gradient(circle at 0 50%,#0000 3.5px,#000 4px) left/51% 100% no-repeat,radial-gradient(circle at 100% 50%,#0000 3.5px,#000 4px) right/51% 100% no-repeat;
-  opacity:0;scale:.5;transition:opacity .18s ease,scale .45s var(--ease-spring),background-color .3s ease,color .3s ease;
-}
-.fx-cursor[data-state="label"] .fx-cursor__chip{opacity:1;scale:1}
-.fx-cursor__sparks{position:absolute;left:0;top:0}
-.fx-spark{
-  position:absolute;left:0;top:-1px;width:13px;height:2px;border-radius:2px;transform-origin:0 50%;
-  background:linear-gradient(90deg,transparent,var(--c-hot) 45%,#ffe2b8);
-  box-shadow:0 0 6px var(--c-hot);
-}
-.fx-shock{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--c-hot)}
-
-/* ==========================================================================
-   Label decode: Devanagari glyphs resolve into the Latin label.
+   Label decode: scrambled letters resolve into the label.
    The final character always holds the width; the glyph floats over it.
    ========================================================================== */
 .fx-dw{white-space:nowrap}
 .fx-dc{position:relative}
 .fx-dc__g{
   position:absolute;left:50%;top:50%;translate:-50% -52%;pointer-events:none;
-  font-family:'Rozha One',serif;font-size:1.08em;line-height:1;letter-spacing:0;text-transform:none;font-style:normal;
+  font-size:1em;line-height:1;letter-spacing:0;font-style:normal;
   color:currentColor;opacity:.72;
 }
 .fx-dc:not(.is-set):not(.is-static) .fx-dc__f{opacity:0}
@@ -297,12 +229,12 @@ html.fx-cursor-on .fx-cursor{opacity:1}
 .fx-ash{position:fixed;inset:0;width:100%;height:100%;z-index:40;pointer-events:none}
 
 /* ==========================================================================
-   Reduced motion: no cursor, no ash, the header never hides.
+   Reduced motion: no ash, the header never hides.
    (styles.css already stops every animation and transition.)
    ========================================================================== */
-:root[data-motion="reduce"] .fx-cursor,:root[data-motion="reduce"] .fx-ash{display:none}
+:root[data-motion="reduce"] .fx-ash{display:none}
 :root[data-motion="reduce"] .site-header.fx-hide{translate:none}
 @media (prefers-reduced-motion:reduce){
-  .fx-cursor,.fx-ash{display:none}
+  .fx-ash{display:none}
   .site-header.fx-hide{translate:none}
 }

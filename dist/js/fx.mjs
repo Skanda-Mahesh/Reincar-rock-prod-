@@ -1,6 +1,6 @@
-// fx effects: the connective tissue. Header hide/reveal, the ember cursor, magnetic buttons,
-// Devanagari label decode and drifting ash. Styles live in css/fx.css; the shared runtime is js/core.mjs.
-import { reducedMotion, finePointer, smallScreen, clamp, lerp, damp, mapRange, onFrame, pointer, scroll } from './core.mjs';
+// fx effects: the connective tissue. Header hide/reveal, magnetic buttons, label decode and drifting ash.
+// The mouse pointer is the system's own. Styles live in css/fx.css; the shared runtime is js/core.mjs.
+import { reducedMotion, finePointer, smallScreen, clamp, damp, mapRange, onFrame, pointer, scroll } from './core.mjs';
 
 const root = document.documentElement;
 const body = document.body;
@@ -62,181 +62,7 @@ function initHeader() {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   2. Ember cursor: a dot that tracks exactly, a lagging heat ring that stretches with speed,
-      grows over targets and hangs a ticket-stub label off the side. Colour adapts to the surface.
-   --------------------------------------------------------------------------------------------- */
-const cursor = { on: false };
-const INTERACTIVE = 'a[href], button:not([disabled]), summary, label[for], [role="button"], input:not([type="hidden"]), select, textarea, [data-cursor]';
-
-function parseColor(value) {
-  if (!/^(rgb|color\(srgb)/.test(value)) return null;
-  const nums = value.match(/-?[\d.]+/g);
-  if (!nums || nums.length < 3) return null;
-  let [r, g, b, a = 1] = nums.map(Number);
-  if (value.startsWith('color(')) { r *= 255; g *= 255; b *= 255; }
-  return { r, g, b, a };
-}
-let toneCache = new WeakMap();
-// Walk up to the first opaque background (skipping the controls themselves) and classify it.
-function toneOf(element) {
-  if (!element) return 'dark';
-  if (toneCache.has(element)) return toneCache.get(element);
-  let tone = 'dark';
-  for (let node = element; node && node !== root; node = node.parentElement) {
-    if (node.matches('a, button, summary, .button')) continue;
-    const colour = parseColor(getComputedStyle(node).backgroundColor);
-    if (!colour || colour.a < 0.5) continue;
-    const luminance = (0.2126 * colour.r + 0.7152 * colour.g + 0.0722 * colour.b) / 255;
-    tone = luminance > 0.45 ? 'light' : colour.r > 110 && colour.r > colour.g * 1.8 ? 'red' : 'dark';
-    break;
-  }
-  toneCache.set(element, tone);
-  return tone;
-}
-
-function describe(target) {
-  if (!target) return ['idle', ''];
-  const custom = target.getAttribute('data-cursor');
-  if (custom) return custom === 'none' ? ['hidden', ''] : ['label', custom];
-  if (target.matches('a[href*="skillboxes.com"]')) return ['label', 'Tickets ↗'];
-  if (target.getAttribute('href') === '#' && !target.closest('.site-header')) return ['label', 'Top ↑'];
-  return ['link', ''];
-}
-
-function initCursor() {
-  const layer = document.createElement('div');
-  layer.className = 'fx-cursor';
-  layer.setAttribute('aria-hidden', 'true');
-  layer.dataset.state = 'idle';
-  layer.dataset.tone = 'dark';
-  layer.innerHTML = '<div class="fx-cursor__ring"><span class="fx-cursor__ring-shape"></span></div>'
-    + '<div class="fx-cursor__label"><span class="fx-cursor__chip"></span></div>'
-    + '<div class="fx-cursor__dot"></div><div class="fx-cursor__sparks"></div>';
-  body.append(layer);
-  const ring = layer.querySelector('.fx-cursor__ring');
-  const label = layer.querySelector('.fx-cursor__label');
-  const chip = layer.querySelector('.fx-cursor__chip');
-  const dot = layer.querySelector('.fx-cursor__dot');
-  const sparks = layer.querySelector('.fx-cursor__sparks');
-
-  let unsubscribe = null, rx = pointer.x, ry = pointer.y, target = null, state = 'idle', chipText = '';
-  let stick = null, stickRect = null, seenY = scrollY, lastCheck = 0, lastX = NaN, lastY = NaN, settled = false;
-
-  function setTarget(next) {
-    target = next;
-    const [nextState, text] = describe(next);
-    if (nextState !== state) { state = nextState; layer.dataset.state = nextState; }
-    if (text && text !== chipText) { chipText = text; chip.textContent = text; }
-    stick = next && next.classList.contains('button') ? next : null;
-    stickRect = stick ? stick.getBoundingClientRect() : null;
-  }
-  function inspect(node) {
-    const element = node instanceof Element ? node : node?.parentElement ?? null;
-    const next = element ? element.closest(INTERACTIVE) : null;
-    if (next !== target) setTarget(next);
-    const tone = toneOf(element);
-    if (layer.dataset.tone !== tone) layer.dataset.tone = tone;
-  }
-  function enable(x, y) {
-    if (cursor.on || !motionAllowed() || !finePointer.matches) return;
-    cursor.on = true;
-    rx = x; ry = y;
-    settled = false;
-    root.classList.add('fx-cursor-on');
-    inspect(document.elementFromPoint(x, y));
-    unsubscribe ||= onFrame(frame);
-    magnet.wake();
-  }
-  function disable() {
-    if (!cursor.on) return;
-    cursor.on = false;
-    root.classList.remove('fx-cursor-on');
-    layer.classList.remove('is-down');
-    setTarget(null);
-    unsubscribe?.();
-    unsubscribe = null;
-  }
-
-  function frame(time, dt) {
-    if (!motionAllowed()) { disable(); return; }
-    const x = pointer.x, y = pointer.y;
-    // Scrolling (or the header sliding) under a still pointer changes what is beneath it:
-    // re-check a few times a second while scrolling, and twice a second otherwise.
-    const scrolled = scrollY !== seenY;
-    if ((scrolled && time - lastCheck > 0.12) || time - lastCheck > 0.5) {
-      seenY = scrollY; lastCheck = time;
-      if (scrolled) toneCache = new WeakMap();
-      inspect(document.elementFromPoint(x, y));
-      if (stick) stickRect = stick.getBoundingClientRect();
-    }
-    let tx = x, ty = y;
-    if (stickRect) { // the ring leans toward the centre of a hovered button
-      tx = lerp(x, stickRect.left + stickRect.width / 2, 0.2);
-      ty = lerp(y, stickRect.top + stickRect.height / 2, 0.2);
-    }
-    rx = damp(rx, tx, 15, dt);
-    ry = damp(ry, ty, 15, dt);
-    const lagX = tx - rx, lagY = ty - ry;
-    // At rest (pointer still, ring settled) there is nothing to write.
-    if (x === lastX && y === lastY && Math.abs(lagX) + Math.abs(lagY) < 0.02 && settled) return;
-    settled = Math.abs(lagX) + Math.abs(lagY) < 0.02;
-    lastX = x; lastY = y;
-    const stretch = Math.min(Math.hypot(lagX, lagY) / 110, state === 'idle' ? 0.34 : 0.1);
-    const angle = Math.atan2(lagY, lagX);
-    dot.style.transform = `translate3d(${x}px,${y}px,0)`;
-    ring.style.transform = `translate3d(${rx.toFixed(2)}px,${ry.toFixed(2)}px,0) rotate(${angle.toFixed(3)}rad) scale(${(1 + stretch).toFixed(3)},${(1 - stretch * 0.45).toFixed(3)})`;
-    label.style.transform = `translate3d(${rx.toFixed(2)}px,${ry.toFixed(2)}px,0)`;
-  }
-
-  // Click: a burst of sparks and a shock ring, all transform/opacity via WAAPI.
-  function burst(x, y) {
-    const count = 9;
-    for (let i = 0; i < count; i++) {
-      const spark = document.createElement('i');
-      spark.className = 'fx-spark';
-      sparks.append(spark);
-      const angle = (i / count) * 360 + rand(-14, 14);
-      const reach = rand(26, 54);
-      const fall = rand(4, 14);
-      spark.animate([
-        { transform: `translate(${x}px,${y}px) rotate(${angle}deg) translateX(6px) scaleX(1)`, opacity: 1 },
-        { transform: `translate(${x}px,${y + fall}px) rotate(${angle}deg) translateX(${reach}px) scaleX(.15)`, opacity: 0 }
-      ], { duration: rand(420, 680), easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => spark.remove();
-    }
-    const shock = document.createElement('i');
-    shock.className = 'fx-shock';
-    sparks.append(shock);
-    shock.animate([
-      { transform: `translate(${x}px,${y}px) scale(.25)`, opacity: 0.9 },
-      { transform: `translate(${x}px,${y}px) scale(1.5)`, opacity: 0 }
-    ], { duration: 520, easing: 'cubic-bezier(.22,1,.36,1)' }).onfinish = () => shock.remove();
-  }
-
-  addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse') { disable(); return; }
-    if (!cursor.on) enable(event.clientX, event.clientY);
-  }, { passive: true });
-  document.addEventListener('pointerover', event => {
-    if (cursor.on && event.pointerType === 'mouse') inspect(event.target);
-  }, { passive: true });
-  addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'mouse') { disable(); return; }
-    if (!cursor.on) return;
-    layer.classList.add('is-down');
-    burst(event.clientX, event.clientY);
-  }, { passive: true });
-  addEventListener('pointerup', () => layer.classList.remove('is-down'), { passive: true });
-  // Leaving the window (no related target) or losing focus hands the cursor back to the OS.
-  addEventListener('pointerout', event => { if (!event.relatedTarget && event.pointerType === 'mouse') disable(); }, { passive: true });
-  addEventListener('blur', disable);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) disable(); });
-  // FAQ open/close flips the label: re-read it after app.mjs has handled the click.
-  document.addEventListener('click', () => { if (target) setTimeout(() => target && setTarget(target)); });
-  finePointer.addEventListener?.('change', () => { if (!finePointer.matches) disable(); });
-}
-
-/* ---------------------------------------------------------------------------------------------
-   3. Magnetic buttons: every .button leans toward a nearby pointer and springs back.
+   2. Magnetic buttons: every .button leans toward a nearby mouse pointer and springs back.
       Written to the `translate` property so it composes with any section transform.
       Rects are cached (page coordinates) and refreshed on resize, layout change and scroll end.
    --------------------------------------------------------------------------------------------- */
@@ -268,7 +94,7 @@ function initMagnet() {
   }
 
   function frame(time, dt) {
-    const live = cursor.on && pointer.active && motionAllowed();
+    const live = pointer.active && motionAllowed();
     let busy = false;
     for (const item of items.values()) {
       let tx = 0, ty = 0;
@@ -298,11 +124,15 @@ function initMagnet() {
       item.moving = true;
       item.el.style.translate = `${item.x.toFixed(2)}px ${item.y.toFixed(2)}px`;
     }
-    // Sleep when nothing is moving and the custom cursor is off.
-    if (!busy && !cursor.on) { unsubscribe?.(); unsubscribe = null; }
+    // Sleep once nothing is moving and the mouse has left the window.
+    if (!busy && !pointer.active) { unsubscribe?.(); unsubscribe = null; }
   }
 
   magnet.wake = () => { measure(); unsubscribe ||= onFrame(frame); };
+  // The first mouse move after a sleep wakes the springs (touch never does).
+  addEventListener('pointermove', event => {
+    if (!unsubscribe && event.pointerType === 'mouse' && motionAllowed()) magnet.wake();
+  }, { passive: true });
   // Only re-measure while awake; waking always measures fresh.
   const measureIfAwake = () => { if (unsubscribe) measure(); };
   const remeasure = debounce(measureIfAwake, 180);
@@ -315,12 +145,11 @@ function initMagnet() {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   4. Label decode: .section-label and [data-decode] scramble through Devanagari and resolve into
-      their Latin text when they enter the viewport. The real text stays in an sr-only copy; the
+   3. Label decode: .section-label and [data-decode] scramble through random letters and resolve into
+      their text when they enter the viewport. The real text stays in an sr-only copy; the
       visual layer is aria-hidden and each final character always holds its own width.
    --------------------------------------------------------------------------------------------- */
-// Letters only: the bundled Rozha One subset draws Devanagari digits as Latin numerals.
-const GLYPHS = [...'अआइईउऊएऐओऔकखगघचछजझटठडढणतथदधनपफबभमयरलवशषसह'];
+const GLYPHS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/*'];
 const glyph = () => GLYPHS[(Math.random() * GLYPHS.length) | 0];
 const decodeCells = new WeakMap();
 const segmenter = 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
@@ -342,8 +171,6 @@ function prepareDecode(el) {
   };
   for (const node of nodes) {
     if (!node.nodeValue.trim() || node.parentElement.closest('.sr-only')) continue;
-    // Devanagari already in the label stays as written: splitting it would break conjuncts and matras.
-    if (/[ऀ-ॿ]/.test(node.nodeValue)) continue;
     const fragment = document.createDocumentFragment();
     if (!insideHidden) fragment.append(make('sr-only', node.nodeValue));
     const visual = make('fx-decode');
@@ -408,7 +235,7 @@ function initDecode() {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   5. Ash: a few dozen flecks and the odd ember on one fixed canvas. It fades in once the hero has
+   4. Ash: a few dozen flecks and the odd ember on one fixed canvas. It fades in once the hero has
       scrolled away and drifts with scroll.
    --------------------------------------------------------------------------------------------- */
 function initAsh() {
@@ -482,8 +309,8 @@ function initAsh() {
 }
 
 /* --------------------------------------------------------------------------------------------- */
-// Cursor and magnet are mouse-only; the magnet must exist before the cursor can wake it.
-const initPointerFx = () => { safely('magnet', initMagnet); safely('cursor', initCursor); };
+// The magnet is mouse-only.
+const initPointerFx = () => safely('magnet', initMagnet);
 safely('header', initHeader);
 safely('decode', initDecode);
 if (motionAllowed()) {

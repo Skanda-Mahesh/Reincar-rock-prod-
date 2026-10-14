@@ -1,4 +1,4 @@
-// Story sections: the split-flap countdown board (+ VU ladder) and the kinetic festival poster
+// Story sections: the split-flap countdown board and the kinetic festival poster
 // (stamped words, a vibrating LOUD., a spring-tilted ticket stub). Everything here is decoration: real text
 // stays in the DOM, the decorative layers are aria-hidden, and reduced motion gets finished, static states.
 import { reducedMotion, finePointer, smallScreen, clamp, damp, onFrame, pointer, scroll, visibility } from './core.mjs';
@@ -98,49 +98,10 @@ function flapCell(initial) {
   return cell;
 }
 
-// VU ladder: idles like a drone and slams while the board rolls.
-function vuMeter(strip) {
-  const meter = $('.vu-meter', strip), lit = $('.vu-lit', strip), peakMark = $('.vu-peak', strip);
-  const inert = { kick() {}, update() {} };
-  if (!meter || !lit || !peakMark || still()) return inert;
-  const PITCH = 11, SEGMENT = 8;
-  let width = 0, segments = 1, level = 0.2, peak = 0, hold = 0, boost = 0, drawnLevel = -1, drawnPeak = -1;
-  peakMark.style.left = '0'; // the static CSS position is for no-JS / reduced motion; from here it's translateX
-  onMeasure(() => {
-    width = meter.offsetWidth;
-    segments = Math.max(1, Math.floor((width + PITCH - SEGMENT) / PITCH));
-    drawnLevel = drawnPeak = -1;
-  });
-  return {
-    kick(amount) { boost = Math.max(boost, amount); },
-    update(time, dt, rolling) {
-      let target = 0.24 + 0.06 * Math.sin(time * 1.7) + 0.04 * Math.sin(time * 4.3 + 1.2) + (Math.random() - 0.5) * 0.05;
-      if (rolling) target = Math.max(target, 0.72 + Math.random() * 0.24);
-      target = clamp(Math.max(target, boost));
-      boost = damp(boost, 0, 2.6, dt);
-      level = damp(level, target, target > level ? 28 : 5, dt);
-      if (level >= peak) { peak = level; hold = 0.8; }
-      else if ((hold -= dt) <= 0) peak = Math.max(level, peak - dt * 0.7);
-      const lit_ = Math.round(level * segments);
-      const top = Math.max(lit_, Math.round(peak * segments));
-      if (lit_ !== drawnLevel) {
-        drawnLevel = lit_;
-        lit.style.clipPath = `inset(0 ${Math.max(0, width - (lit_ * PITCH - (PITCH - SEGMENT)))}px 0 0)`;
-      }
-      if (top !== drawnPeak) {
-        drawnPeak = top;
-        peakMark.style.transform = `translateX(${Math.max(0, (top - 1) * PITCH)}px)`;
-        peakMark.style.opacity = top > 0 ? '1' : '0';
-      }
-    }
-  };
-}
-
 function initCountdown() {
   const strip = $('.countdown-strip');
   const host = $('#countdown');
   if (!strip || !host) return;
-  const vu = vuMeter(strip);
   const seen = visibility(strip, '80px');
   const last = [];          // value last shown per <strong>, so updates flip from it
   let groups = [];
@@ -157,7 +118,6 @@ function initCountdown() {
       { transform: 'translateY(-.012em)', offset: 0.65 },
       { transform: 'translateY(0)' }
     ], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' });
-    vu.kick(final ? 1 : 0.7);
     if (!final) return;
     for (const group of groups) {
       group.board.animate([
@@ -258,15 +218,9 @@ function initCountdown() {
     }
   }, { threshold: [0, 0.5] }).observe(strip);
 
-  let calmUntil = 0;
   onFrame((time, dt) => {
     if (still() || !seen.visible) return;
-    let rolling = false;
-    for (const group of groups) for (const cell of group.cells) if (cell.tick(dt)) rolling = true;
-    // On calm devices the meter reacts to the roll, then rests instead of idling every frame.
-    if (rolling) calmUntil = time + 1.6;
-    else if (calm() && time > calmUntil) return;
-    vu.update(time, dt, rolling);
+    for (const group of groups) for (const cell of group.cells) cell.tick(dt);
   });
 }
 
@@ -313,8 +267,8 @@ function initFestival() {
   const paper = section && $('.gig-paper', section);
   const title = section && $('.gig-title', section);
   if (!paper || !title) return;
-  const [hindustani, rock, loud, hindi] = ['hindustani', 'rock', 'loud', 'hindi'].map(name => $(`.gig-${name}`, section));
-  if (!hindustani || !rock || !loud || !hindi) return;
+  const [hindustani, rock, loud] = ['hindustani', 'rock', 'loud'].map(name => $(`.gig-${name}`, section));
+  if (!hindustani || !rock || !loud) return;
   const cone = $('.gig-cone', section);
   const rings = cone ? $$('i', cone).map(node => ({ node, age: 9 })) : [];
   initTicket(section);
@@ -326,7 +280,7 @@ function initFestival() {
   onMeasure(() => { box = docBox(section); vw = innerWidth; vh = innerHeight; });
 
   let live = false, punch = 0, buzz = 0, nextThump = 0, ringIndex = 0;
-  const drift = { h: 0, r: 0, l: 0, hi: 0 };
+  const drift = { h: 0, r: 0, l: 0 };
 
   function thump(strength) {
     punch = Math.max(punch, strength);
@@ -355,11 +309,28 @@ function initFestival() {
     stamper.disconnect();
     section.classList.add('is-stamped');
     // [delay s, strength]; delays match the --d custom properties in the markup, impact lands ~0.29s in
-    [[0, 0.7], [0.26, 0.8], [0.52, 1.35], [0.9, 0.55]].forEach(([delay, strength], index) => {
+    [[0, 0.7], [0.26, 0.8], [0.52, 1.35]].forEach(([delay, strength], index) => {
       setTimeout(() => impact(strength, index), (delay + 0.29) * 1000);
     });
   }, { threshold: 0.35 });
   stamper.observe(title);
+
+  // The four seals beside the ticket stamp onto the paper one after another once they're in view,
+  // each landing with a small thud of the sheet (css/story.css: .seals-armed / .is-stamped).
+  const seals = $$('.gig-seal', section);
+  const sealRow = $('.gig-seals', section);
+  if (seals.length && sealRow) {
+    section.classList.add('seals-armed');
+    const sealer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      sealer.disconnect();
+      seals.forEach((seal, i) => setTimeout(() => {
+        seal.classList.add('is-stamped');
+        if (!calm()) setTimeout(() => impact(0.4, -1), 210);
+      }, 120 + i * 190));
+    }, { threshold: 0.35 });
+    sealer.observe(sealRow);
+  }
 
   onFrame((time, dt) => {
     // Calm devices: the words still stamp in (CSS + the impact shake), but no per-frame drift or buzz.
@@ -368,14 +339,12 @@ function initFestival() {
     const progress = clamp((vh - (box.y - scroll.y)) / (vh + box.h));
     const c = progress - 0.45;
     const amp = vw * (vw < 700 ? 0.03 : 0.055);
-    // biased so the words never slide off the narrow mobile margins
-    drift.h = damp(drift.h, (0.3 - c * 2) * amp, 5, dt);
-    drift.r = damp(drift.r, (0.5 + c * 2.4) * amp, 5, dt);
+    // biased left: the copy sits right beside the headline, so the words never slide far into it
+    drift.h = damp(drift.h, (-0.1 - c * 1.4) * amp, 5, dt);
+    drift.r = damp(drift.r, (-0.25 + c * 1.6) * amp, 5, dt);
     drift.l = damp(drift.l, -c * 1.2 * amp, 5, dt);
-    drift.hi = damp(drift.hi, c, 5, dt);
     hindustani.style.transform = `translate3d(${drift.h.toFixed(1)}px,0,0)`;
     rock.style.transform = `translate3d(${drift.r.toFixed(1)}px,0,0)`;
-    hindi.style.transform = `translate3d(0,${(-drift.hi * 90).toFixed(1)}px,0) rotate(${(drift.hi * 14).toFixed(2)}deg)`;
 
     // LOUD.: a speaker cone that buzzes and punches every few seconds.
     if (live && time > nextThump) { thump(0.7); nextThump = time + 2.4; }
