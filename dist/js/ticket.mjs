@@ -2,8 +2,7 @@
 // 1) #tickets: a foil-printed paper ticket that springs into place, tilts toward the pointer with a moving
 //    specular glare (fine pointers), floats and rocks with scroll otherwise, and starts tearing its stub when
 //    the Book tickets link is hovered or focused.
-// 2) footer: the giant REINCAROCK wordmark burns in (an ember front sweeps across, hot text cools to ash),
-//    then smoulders; embers rise on a canvas behind it (sparks fly on a second one in front) and part around the pointer.
+// 2) footer: embers rise on a canvas behind it and part around the pointer; Back to top throws sparks.
 // Without JS, or under reduced motion, nothing here runs and the CSS shows the finished static states.
 import { reducedMotion, finePointer, smallScreen, clamp, damp, onFrame, pointer, scroll, visibility } from './core.mjs';
 
@@ -162,25 +161,17 @@ function initTicket() {
 
 function initFooter() {
   const footer = document.querySelector('.footer');
-  const mark = footer?.querySelector('.footer-wordmark');
   const back = footer?.querySelector('.footer-embers');
   const fore = footer?.querySelector('.footer-sparks');
   const ctx = back?.getContext('2d');
   const fctx = fore?.getContext('2d');
-  if (!mark || !ctx || !fctx) return;
+  if (!ctx || !fctx) return;
   const icon = footer.querySelector('.footer-toplink-icon');
 
-  footer.classList.add('is-armed');
-  const ms = mark.style;
-  ms.setProperty('--burn', '0');
-  ms.setProperty('--burn-hot', '0');
-  ms.setProperty('--front', '0');
-
-  // Geometry: footer in document coords, wordmark text box relative to the footer.
+  // Geometry: the footer in document coords, canvases sized to it.
   let W = 1, H = 1, dpr = 1, top = 0, left = 0;
-  const text = { x: 0, y: 0, w: 1, h: 1, em: 100 };
   const measure = () => {
-    const r = footer.getBoundingClientRect(), m = mark.getBoundingClientRect();
+    const r = footer.getBoundingClientRect();
     top = r.top + scrollY; left = r.left + scrollX;
     const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
     const d = Math.min(devicePixelRatio || 1, smallScreen.matches ? 1 : 1.25);
@@ -188,13 +179,6 @@ function initFooter() {
       W = w; H = h; dpr = d;
       for (const c of [back, fore]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     }
-    const cs = getComputedStyle(mark);
-    const pad = parseFloat(cs.paddingLeft) || 0;
-    text.em = parseFloat(cs.fontSize) || 100;
-    text.x = m.left - r.left + pad;
-    text.w = m.width - pad * 2;
-    text.y = m.top - r.top;
-    text.h = m.height;
   };
   measure();
   if ('ResizeObserver' in window) {
@@ -218,7 +202,7 @@ function initFooter() {
   const hot = sprite([[0, 'rgba(255,250,228,1)'], [.1, 'rgba(255,222,140,.95)'], [.26, 'rgba(255,132,44,.5)'], [.55, 'rgba(205,64,22,.14)'], [1, 'rgba(155,42,28,0)']]);
   const warm = sprite([[0, 'rgba(255,196,118,1)'], [.12, 'rgba(255,124,44,.85)'], [.32, 'rgba(205,64,26,.3)'], [1, 'rgba(120,30,20,0)']]);
 
-  // Particle pool (no allocation per frame). Embers drift behind the wordmark; sparks fly in front of it.
+  // Particle pool (no allocation per frame). Embers drift behind the content; sparks fly in front of it.
   const MAX = smallScreen.matches ? 140 : 280;
   const pool = Array.from({ length: MAX }, () => ({ on: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, size: 1, ph: 0, f: 1, heat: 0, fore: false }));
   let cursor = 0, alive = 0, foreDirty = false;
@@ -245,35 +229,9 @@ function initFooter() {
     return [r.left - f.left + r.width / 2, r.top - f.top + r.height / 2];
   };
   if (icon) footer.querySelector('.footer-toplink')?.addEventListener('click', () => { const [x, y] = local(icon); burst(x, y, 30, 280); });
-  mark.addEventListener('click', () => {
-    for (let i = 0; i < 46; i++) spawn(text.x + Math.random() * text.w, text.y + text.h * rand(.1, .85), rand(-50, 50), rand(-300, -90), rand(.6, 1.5), rand(.6, 1.4), 1, true);
-  });
-
-  // Burn timeline: the hot layer leads, the cooled ash follows; both eased.
-  const HOT = 2.1, LAG = .4, COOL = 2.2;
-  const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-  const SKEW = Math.tan(14 * Math.PI / 180);
-  let burnAt = 0, burning = false, burnt = false, parked = false;
-  const finish = () => {
-    burning = false; burnt = true;
-    ms.removeProperty('--burn'); ms.removeProperty('--burn-hot'); ms.removeProperty('--front');
-    footer.classList.remove('is-burning');
-    footer.classList.add('is-burnt');
-  };
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      io.disconnect();
-      measure();
-      burning = true;
-      burnAt = performance.now() / 1000;
-      footer.classList.add('is-burning');
-    }, { threshold: .5 });
-    io.observe(mark);
-  } else finish();
 
   const seen = visibility(footer, '120px');
-  let ambient = 0, shed = 0, front = 0, wasVisible = false;
+  let ambient = 0, wasVisible = false, parked = false;
   const clearAll = () => {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, back.width, back.height);
     fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, fore.width, fore.height);
@@ -281,61 +239,25 @@ function initFooter() {
 
   onFrame((t, dt) => {
     if (reducedMotion.matches) {
-      if (!parked) { parked = true; if (!burnt) finish(); clearAll(); footer.classList.remove('is-armed'); }
+      if (!parked) { parked = true; clearAll(); }
       return;
     }
-    const small = smallScreen.matches;
-    if (burning) {
-      const e = t - burnAt;
-      const bh = ease(clamp(e / HOT)), bc = ease(clamp((e - LAG) / COOL));
-      const fr = clamp(e / .25) * (1 - clamp((e - HOT * .8) / (HOT * .22)));
-      ms.setProperty('--burn-hot', bh.toFixed(4));
-      ms.setProperty('--burn', bc.toFixed(4));
-      ms.setProperty('--front', fr.toFixed(3));
-      // Sparks thrown off the burn front (the front leans with the skew).
-      if (seen.visible && fr > .05) {
-        const em = text.em;
-        const fxc = text.x + text.w + .9 * em - (1 - bh) * (text.w + 1.8 * em);
-        front += (small ? 90 : 190) * fr * dt;
-        while (front >= 1) {
-          front--;
-          const y = text.y + text.h * rand(.04, .96);
-          const x = fxc - (y - (text.y + text.h / 2)) * SKEW + rand(-6, 4);
-          if (x < -20 || x > W + 20) continue;
-          spawn(x, y, rand(30, 220), rand(-280, -40), rand(.35, 1.1), rand(.5, 1.35), 1, true);
-        }
-      }
-      if (e > LAG + COOL) finish();
-    }
-
     if (!seen.visible) {
       if (wasVisible) { clearAll(); wasVisible = false; }
       return;
     }
     wasVisible = true;
 
-    // Ambient embers from the coals below, and embers shed by the smouldering letters.
-    ambient += (small ? 9 : 20) * dt;
+    // Ambient embers from the coals below.
+    ambient += (smallScreen.matches ? 9 : 20) * dt;
     while (ambient >= 1) {
       ambient--;
       spawn(Math.random() * W, H + 6, rand(-12, 12), rand(-120, -40), rand(3, 7), rand(.8, 2.1), Math.random() < .35 ? 1 : 0);
     }
-    if (burnt) {
-      shed += (small ? 2.5 : 6) * dt;
-      while (shed >= 1) {
-        shed--;
-        spawn(text.x + Math.random() * text.w, text.y + text.h * rand(.06, .3), rand(-10, 10), rand(-70, -20), rand(1.4, 3.2), rand(.5, 1.1), 1, true);
-      }
-    }
 
-    // Pointer: a draft that pushes embers aside, and stoking the wordmark throws sparks.
+    // Pointer: a draft that pushes embers aside.
     const px = pointer.x - (left - scrollX), py = pointer.y - (top - scroll.y);
     const inside = pointer.active && px >= 0 && px <= W && py >= 0 && py <= H;
-    if (inside && burnt && finePointer.matches && pointer.speed > 80 &&
-        px > text.x && px < text.x + text.w && py > text.y && py < text.y + text.h) {
-      const n = Math.min(3, pointer.speed / 500);
-      for (let i = 0; i < n; i++) spawn(px, py, pointer.vx * .12 + rand(-30, 30), rand(-180, -60), rand(.5, 1.2), rand(.6, 1.3), 1, true);
-    }
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
