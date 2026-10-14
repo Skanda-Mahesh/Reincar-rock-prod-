@@ -13,7 +13,7 @@
 
 /* Wordmark: flat paper ink with a faint print grain and an oxblood misregistration offset */
 .hero-mark{position:relative;display:grid;place-items:center;width:100%}
-.hero .hero-title{position:relative;z-index:1;margin:0;font-family:var(--serif);font-size:min(19.2vw,30svh);font-weight:400;line-height:.92;letter-spacing:0;font-variant-ligatures:none;white-space:nowrap;text-transform:uppercase}
+.hero .hero-title{position:relative;z-index:1;margin:0;font-family:var(--serif);font-size:min(19.2vw,30svh);font-weight:400;line-height:.92;letter-spacing:0;font-variant-ligatures:none;white-space:nowrap;text-transform:uppercase;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .hero-word{display:block;filter:drop-shadow(.032em .028em 0 var(--oxblood))}
 .hero-word>span{color:var(--paper);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -1.4 1.25'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/160px 160px,linear-gradient(var(--paper),var(--paper));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 
