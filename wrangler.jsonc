@@ -1,0 +1,11 @@
+// Cloudflare Worker that serves the static site in dist/ (no server code; Cloudflare applies dist/_headers).
+// Deploy with: npx wrangler deploy
+{
+  "name": "reincarock",
+  "compatibility_date": "2026-10-14",
+  "assets": { "directory": "./dist" },
+  "routes": [
+    { "pattern": "surgeculture.com", "custom_domain": true },
+    { "pattern": "www.surgeculture.com", "custom_domain": true }
+  ]
+}
