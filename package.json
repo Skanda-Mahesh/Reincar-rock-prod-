@@ -1,0 +1,12 @@
+{
+  "name": "reincarock-site",
+  "private": true,
+  "description": "REINCAROCK event site: static files in dist/, served by a Cloudflare Worker (wrangler.jsonc).",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "4.151.0"
+  }
+}

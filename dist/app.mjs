@@ -48,23 +48,29 @@ fetch('event.json').then(response => { if (!response.ok) throw Error(); return r
   setInterval(update, config.startAt ? 1000 : 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });
 }).catch(() => {});
-// Scroll-linked state: header shadow, reading-progress bar and hero parallax (styles.css reads the custom properties).
+// Scroll-linked state: header shadow and the reading-progress line (css/fx.css reads --scroll-progress).
+// The variable lives on the header, not :root: changing an inherited custom property on :root
+// restyles every element on the page, which made scrolling stutter on phones.
 const header = document.querySelector('.site-header');
 const root = document.documentElement;
 let frame = 0;
+let range = 0;
+let eventY = window.scrollY;
+const measureRange = () => { range = root.scrollHeight - window.innerHeight; };
 function onScroll() {
+  eventY = window.scrollY;
   if (frame) return;
   frame = requestAnimationFrame(() => {
     frame = 0;
-    const y = window.scrollY;
-    const range = root.scrollHeight - window.innerHeight;
-    root.style.setProperty('--scroll-progress', range > 0 ? Math.min(1, y / range).toFixed(4) : '0');
-    root.style.setProperty('--scroll-y', String(Math.min(y, 1200)));
+    const y = eventY;
+    header.style.setProperty('--scroll-progress', range > 0 ? Math.min(1, y / range).toFixed(4) : '0');
     header.classList.toggle('is-scrolled', y > 24);
   });
 }
 window.addEventListener('scroll', onScroll, { passive: true });
-window.addEventListener('resize', onScroll);
+window.addEventListener('resize', () => { measureRange(); onScroll(); }, { passive: true });
+if ('ResizeObserver' in window) new ResizeObserver(() => { measureRange(); onScroll(); }).observe(document.body);
+measureRange();
 onScroll();
 // Scroll reveals: [data-reveal] elements get .is-in (after their data-delay) once they enter the viewport.
 const revealTargets = [...document.querySelectorAll('[data-reveal]')];
@@ -92,6 +98,14 @@ else {
     }
     watched.get(target).push(el);
   }
+}
+// Decorative CSS loops only run in sections near the viewport: a running animation restyles its element
+// every frame, wherever it is on the page (styles.css pauses everything inside .is-offscreen).
+if ('IntersectionObserver' in window) {
+  const offscreen = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+  }, { rootMargin: '200px 0px' });
+  document.querySelectorAll('main > section, main > .countdown-strip, footer').forEach(el => offscreen.observe(el));
 }
 // Scroll spy: underline the nav link whose section crosses the middle of the viewport.
 const sectionLinks = [...nav.querySelectorAll('a[href^="#"]')].filter(link => document.querySelector(link.hash));

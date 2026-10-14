@@ -91,3 +91,7 @@ body::after{opacity:.075;animation:grain .8s steps(1) infinite}
 html::-webkit-scrollbar{width:9px}html::-webkit-scrollbar-track{background:var(--background)}html::-webkit-scrollbar-thumb{background:linear-gradient(var(--red),#c2491d);border:2px solid var(--background);border-radius:9px}
 :root[data-motion="reduce"]{scroll-behavior:auto}
 :root[data-motion="reduce"] *,:root[data-motion="reduce"] *::before,:root[data-motion="reduce"] *::after{animation:none!important;transition:none!important}
+/* Decorative loops pause while their section is off screen (app.mjs toggles .is-offscreen). */
+.is-offscreen,.is-offscreen *,.is-offscreen *::before,.is-offscreen *::after{animation-play-state:paused!important}
+/* The header's spinning star is the only loop that's always on screen; touch screens get it still. */
+@media (hover:none),(max-width:700px){.wordmark-dot{animation:none!important}}

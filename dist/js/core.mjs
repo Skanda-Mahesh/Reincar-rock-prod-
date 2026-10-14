@@ -22,8 +22,8 @@ export const mapRange = (value, inMin, inMax, outMin, outMax) => lerp(outMin, ou
 
 // Viewport pixels; nx/ny are -1..1; vx/vy/speed are smoothed px per second.
 export const pointer = { x: innerWidth / 2, y: innerHeight / 2, nx: 0, ny: 0, vx: 0, vy: 0, speed: 0, active: false };
-// y in px, velocity in px per second (smoothed), progress 0..1 over the whole page.
-export const scroll = { y: scrollY, velocity: 0, progress: 0 };
+// y in px, velocity in px per second (smoothed).
+export const scroll = { y: scrollY, velocity: 0 };
 
 addEventListener('pointermove', event => {
   pointer.x = event.clientX;
@@ -43,8 +43,6 @@ function tick(now) {
   const y = scrollY;
   scroll.velocity = damp(scroll.velocity, (y - scroll.y) / dt, 12, dt);
   scroll.y = y;
-  const range = root.scrollHeight - innerHeight;
-  scroll.progress = range > 0 ? clamp(y / range) : 0;
   pointer.vx = damp(pointer.vx, (pointer.x - lastX) / dt, 14, dt);
   pointer.vy = damp(pointer.vy, (pointer.y - lastY) / dt, 14, dt);
   pointer.speed = Math.hypot(pointer.vx, pointer.vy);
