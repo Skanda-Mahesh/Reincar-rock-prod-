@@ -19,7 +19,7 @@
 .countdown-strip{
   --flap:clamp(4.4rem,8.4vw,8.6rem);
   position:relative;z-index:1;isolation:isolate;overflow:clip;
-  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
   gap:clamp(24px,4vw,72px);
   padding:clamp(52px,5.6vw,82px) 6%;
   background:var(--red);color:var(--paper);
@@ -33,9 +33,12 @@
 
 .countdown-meta{display:grid;gap:12px;justify-items:start;min-width:0}
 .countdown-strip .countdown-meta .eyebrow{margin:0;font-size:.75rem;letter-spacing:.18em;color:var(--paper);opacity:.86}
+/* Sunday sits on the date line in the date's own type, not with the venue */
+.countdown-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .75em;white-space:nowrap}
+.countdown-when-sep{opacity:.55}
 .countdown-sub{font-family:var(--serif);font-size:clamp(1.35rem,2.1vw,2.1rem);line-height:1.02;text-transform:uppercase;letter-spacing:.01em;color:var(--paper)}
 
-#countdown{display:flex;justify-content:center;align-items:center;flex-wrap:nowrap;gap:clamp(14px,2vw,30px);min-width:0}
+#countdown{display:flex;justify-content:flex-end;align-items:center;flex-wrap:nowrap;gap:clamp(14px,2vw,30px);min-width:0}
 #countdown p{display:flex;align-items:center;gap:clamp(12px,1.4vw,22px);margin:0}
 #countdown strong{display:block;font-family:var(--serif);font-size:var(--flap);font-weight:400;line-height:1;letter-spacing:0;color:var(--paper)}
 #countdown p>span{display:block;width:min-content;font-family:var(--serif);font-size:calc(var(--flap)*.255);font-weight:400;line-height:.98;letter-spacing:.03em;text-transform:uppercase;color:var(--paper)}
@@ -62,17 +65,6 @@
 #countdown .flap::after{content:"";position:absolute;left:0;right:0;top:50%;z-index:3;height:max(2px,.018em);transform:translateY(-50%);background:#070403;box-shadow:0 1px 0 #ffffff14}
 #countdown .flap::before{content:"";position:absolute;z-index:4;top:50%;left:-.03em;right:-.03em;height:.1em;transform:translateY(-50%);pointer-events:none;background:radial-gradient(circle at .03em 50%,#5a4030 0 .022em,#0a0605 .026em .036em,transparent .042em),radial-gradient(circle at calc(100% - .03em) 50%,#5a4030 0 .022em,#0a0605 .026em .036em,transparent .042em)}
 
-/* right side: date code + VU ladder */
-.countdown-side{display:grid;justify-items:end;gap:18px;min-width:0}
-.countdown-strip .countdown-date{display:block;font-family:var(--serif);font-size:clamp(1.5rem,2.5vw,2.5rem);line-height:1;letter-spacing:.06em;color:var(--paper);white-space:nowrap}
-.countdown-vu{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:6px;align-items:center;width:min(100%,250px)}
-.vu-cap{grid-row:1/3;padding:4px 6px 3px;border:1px solid #ead7b166;font-size:.6rem;line-height:1;letter-spacing:.16em;color:var(--paper)}
-.vu-meter{position:relative;display:block;height:14px;background:repeating-linear-gradient(90deg,#2a0b07 0 8px,transparent 8px 11px)}
-.vu-lit{position:absolute;inset:0;background:linear-gradient(90deg,var(--paper) 0 58%,var(--yellow) 58% 80%,var(--ember) 80%);-webkit-mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 11px);mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 11px);clip-path:inset(0 40% 0 0)}
-.vu-peak{position:absolute;top:-3px;bottom:-3px;left:calc(64% - 4px);width:8px;background:#fff2c9;box-shadow:0 0 10px var(--ember),0 0 2px #fff}
-.vu-ticks{display:flex;justify-content:space-between;font-size:.56rem;line-height:1;letter-spacing:.04em;color:#ead7b1b8}
-.vu-ticks i{font-style:normal}
-
 /* time mode (only if a start time is ever confirmed): four smaller groups */
 #countdown:has(p+p){--flap:clamp(2.6rem,5.4vw,5rem);flex-wrap:wrap}
 #countdown:has(p+p) p{flex-direction:column;gap:10px}
@@ -82,24 +74,14 @@
   .countdown-strip{--flap:clamp(4.2rem,9vw,6.8rem);gap:28px}
 }
 @media(max-width:900px){
-  .countdown-strip{--flap:clamp(5rem,14vw,8rem);grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"board board" "meta side";row-gap:34px;padding-block:58px 54px}
-  #countdown{grid-area:board}
-  .countdown-meta{grid-area:meta}
-  .countdown-side{grid-area:side}
-  .countdown-strip .countdown-date{display:block}
+  .countdown-strip{--flap:clamp(4.6rem,12vw,7rem);padding-block:58px 54px}
 }
+/* Phones: venue and date on top, the board below on the right */
 @media(max-width:600px){
-  .countdown-strip{--flap:clamp(4.4rem,25vw,6.6rem);padding:54px 7% 50px;row-gap:30px;column-gap:18px}
-  .countdown-sub{font-size:1.25rem}
-  .countdown-strip .countdown-date{display:none}
-  .countdown-side{align-self:end}
-  .countdown-vu{width:100%;max-width:220px}
+  .countdown-strip{--flap:clamp(4.4rem,25vw,6.6rem);grid-template-columns:minmax(0,1fr);row-gap:26px;padding:54px 7% 50px}
+  .countdown-sub{font-size:1.5rem}
+  #countdown{justify-self:end}
   #countdown:has(p+p){--flap:clamp(2.2rem,11vw,3.2rem);gap:14px 18px}
-}
-@media(max-width:380px){
-  .countdown-strip{grid-template-columns:1fr;grid-template-areas:"board" "meta" "side";row-gap:24px}
-  .countdown-side{justify-items:start}
-  .countdown-vu{max-width:none}
 }
 
 /* ============================================================
@@ -130,8 +112,6 @@
 .gig-ink{display:inline-block;transform-origin:50% 62%}
 .gig-loud{transform:none;margin-left:.5%}
 .gig-loud .gig-ink{translate:0 13px;rotate:1.5deg}
-.gig-hindi{transform:none;background:none;clip-path:none;padding:0;rotate:8deg;translate:0 -18%}
-.gig-hindi .gig-ink{display:block;background:var(--yellow);padding:0 19px 2px;clip-path:polygon(2% 3%,98% 0,100% 91%,96% 100%,0 95%)}
 /* the printed speaker cone behind LOUD. */
 .gig-cone{position:absolute;left:50%;top:56%;z-index:-1;width:1.55em;height:1.55em;margin:-.775em 0 0 -.775em;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#9b2a1c33 0 .07em,transparent .075em),repeating-radial-gradient(circle,transparent 0 .085em,#9b2a1c24 .085em .1em);-webkit-mask:radial-gradient(circle,#000 55%,transparent 71%);mask:radial-gradient(circle,#000 55%,transparent 71%)}
 .gig-cone i{position:absolute;inset:6%;border-radius:50%;border:.03em solid var(--red);opacity:0;transform:scale(.4)}
@@ -139,7 +119,6 @@
 /* stamp / slam entrance (armed by JS only when motion is allowed) */
 .gig-notice.is-armed .gig-ink{opacity:0}
 .gig-notice.is-stamped .gig-ink{opacity:1;animation:story-slam .62s both;animation-delay:var(--d,0s)}
-.gig-notice.is-stamped .gig-hindi .gig-ink{animation-name:story-slam-hi;animation-duration:.72s}
 @keyframes story-slam{
   0%{opacity:0;transform:scale(2.3) rotate(-4deg);filter:blur(5px);animation-timing-function:cubic-bezier(.55,0,.9,.4)}
   46%{opacity:1;transform:scale(.93) rotate(.4deg);filter:blur(0);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
@@ -147,11 +126,54 @@
   84%{transform:scale(.995)}
   100%{opacity:1;transform:none;filter:none}
 }
-@keyframes story-slam-hi{
-  0%{opacity:0;transform:scale(2.8) rotate(-28deg);animation-timing-function:cubic-bezier(.55,0,.9,.4)}
-  48%{opacity:1;transform:scale(.9) rotate(3deg);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-  70%{transform:scale(1.05) rotate(-1deg)}
-  100%{opacity:1;transform:none}
+
+/* layout: the headline on the left with the copy beside it, the ticket sticker centred underneath */
+#festival .gig-head{display:flex;align-items:center;justify-content:space-between;gap:clamp(32px,5vw,90px)}
+#festival .gig-title{flex:0 0 auto;white-space:nowrap}
+#festival .gig-copy{flex:0 1 420px;max-width:420px;margin:0;padding-top:clamp(0px,2vw,28px)}
+#festival .gig-bottom{display:flex;justify-content:center;padding:0;margin-top:clamp(48px,5.5vw,80px)}
+#festival .gig-ticket{flex:0 1 460px;width:100%;max-width:460px;margin:0}
+@media(max-width:1180px){
+  #festival .gig-head{display:block}
+  #festival .gig-title{white-space:normal}
+  #festival .gig-copy{max-width:540px;margin:30px 4% 0 0;padding:0}
+  #festival .gig-bottom{margin-top:38px}
+}
+@media(max-width:700px){
+  #festival .gig-ticket{width:90%;max-width:450px}
+}
+
+/* the four seals (PSD art, assets/seals) printed like ink stamps on the paper, two either side of the ticket */
+#festival .gig-bottom{position:relative}
+.gig-seals{position:absolute;inset:0;pointer-events:none}
+.gig-seal{position:absolute;width:clamp(100px,11vw,170px);aspect-ratio:1;background:var(--black);opacity:.9;mix-blend-mode:multiply;-webkit-mask:var(--seal) center/contain no-repeat;mask:var(--seal) center/contain no-repeat}
+.gig-seal--bull{--seal:url(../assets/seals/seal-bull.webp);left:3%;top:-6px;rotate:-7deg}
+.gig-seal--yogi{--seal:url(../assets/seals/seal-yogi.webp);left:13%;top:46%;rotate:5deg}
+.gig-seal--tigers{--seal:url(../assets/seals/seal-tigers.webp);right:13%;top:-24px;rotate:6deg}
+.gig-seal--buffalo{--seal:url(../assets/seals/seal-buffalo.webp);right:3%;top:40%;rotate:-4deg}
+/* stamped in by js/story.mjs (motion allowed only): each seal drops onto the paper, lands, and its ink settles from soft to crisp */
+.gig-notice.seals-armed .gig-seal{opacity:0}
+.gig-notice.seals-armed .gig-seal.is-stamped{opacity:.9;animation:story-seal .62s both}
+@keyframes story-seal{
+  0%{opacity:0;transform:scale(1.85) rotate(8deg);filter:blur(5px);animation-timing-function:cubic-bezier(.55,0,.9,.4)}
+  38%{opacity:1;transform:scale(.95) rotate(-.6deg);filter:none;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+  52%{transform:scale(1.025);filter:blur(1.3px)}
+  100%{opacity:.9;transform:none;filter:none}
+}
+/* touch and small screens: the same drop without the ink blur, which repaints the masked seals every frame */
+@media (hover:none),(max-width:700px){
+  .gig-notice.seals-armed .gig-seal.is-stamped{animation-name:story-seal-calm}
+}
+@keyframes story-seal-calm{
+  0%{opacity:0;transform:scale(1.7) rotate(8deg);animation-timing-function:cubic-bezier(.55,0,.9,.4)}
+  45%{opacity:1;transform:scale(.96) rotate(-.6deg);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+  100%{opacity:.9;transform:none}
+}
+/* once the headline stacks, there's no room beside the ticket: a row of four underneath */
+@media(max-width:1180px){
+  #festival .gig-bottom{flex-wrap:wrap}
+  .gig-seals{position:static;width:100%;display:flex;justify-content:center;gap:5%;margin-top:34px}
+  .gig-seal{position:static;width:min(20%,112px)}
 }
 
 /* ticket stub: base tilt moves to `rotate` so JS can own `transform` for the 3D spring */
@@ -164,8 +186,6 @@
 @media(max-width:700px){
   .gig-loud{margin-left:4%}
   .gig-loud .gig-ink{translate:0 9px}
-  .gig-hindi{rotate:7deg;translate:none}
-  .gig-hindi .gig-ink{padding:0 12px}
   .gig-ticket{rotate:1.4deg}
   .gig-scorch{height:58px}
 }

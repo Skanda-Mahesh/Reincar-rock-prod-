@@ -12,8 +12,6 @@ const film = section?.querySelector('.lineup-film');
 if (section && stage && film) init();
 
 function init() {
-  // Hindi number words: the bundled Rozha One subset draws the Devanagari digits (०१…) as Latin-style figures.
-  const DEVA = ['एक', 'दो', 'तीन', 'चार'];
   const SCROLL_PER_PX = 1; // vertical scroll px per px of horizontal pan
   const wide = matchMedia('(min-width: 1024px) and (min-height: 560px)');
   const osReduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,7 +21,6 @@ function init() {
   const progress = {
     el: section.querySelector('.lineup-progress'),
     now: section.querySelector('.lineup-progress-now b'),
-    deva: section.querySelector('.lineup-progress-now i'),
     fill: section.querySelector('.lineup-progress-fill'),
     run: section.querySelector('.lineup-progress-run'),
     ember: section.querySelector('.lineup-progress-ember'),
@@ -229,7 +226,7 @@ function init() {
 
     write(film, 'transform', `translate3d(${-pan}px,0,0)`);
 
-    // Intro: the big चार lags behind; the scroll cue fades once the strip starts moving.
+    // Intro: the big outlined 4 lags behind; the scroll cue fades once the strip starts moving.
     const introRel = (geo.introCenter - pan - vw / 2) / vw;
     write(introChar, 'transform', `translate3d(${px(-introRel * vw * 0.35)},0,0)`);
     write(cue, 'opacity', clamp(1 - pan / (vw * 0.1)).toFixed(3));
@@ -245,7 +242,6 @@ function init() {
     if (now !== current) {
       current = now;
       if (progress.now) progress.now.textContent = `0${now + 1}`;
-      if (progress.deva) progress.deva.textContent = DEVA[now];
     }
 
     bands.forEach((band, i) => {

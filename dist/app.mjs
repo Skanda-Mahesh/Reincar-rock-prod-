@@ -120,6 +120,6 @@ if ('IntersectionObserver' in window && sectionLinks.length) {
   sectionLinks.forEach(link => spy.observe(document.querySelector(link.hash)));
 }
 // Effect modules (js/*.mjs) load independently, so one failing effect can't take down the others.
-for (const name of ['fx', 'story', 'lineup', 'ticket']) {
+for (const name of ['hero', 'fx', 'story', 'lineup', 'ticket']) {
   import(`./js/${name}.mjs`).catch(error => console.error(`[${name}.mjs]`, error));
 }
