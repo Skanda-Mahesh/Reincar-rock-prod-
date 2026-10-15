@@ -4,7 +4,7 @@
   "description": "REINCAROCK event site: static files in dist/, served by a Cloudflare Worker (wrangler.jsonc).",
   "scripts": {
     "preview": "node .claude/serve-dist.mjs dist 4173",
-    "test": "node --experimental-vm-modules --test scripts/test-visible-frames.mjs scripts/test-hero-reveal.mjs",
+    "test": "node --experimental-vm-modules --test scripts/test-visible-frames.mjs scripts/test-hero-reveal.mjs scripts/test-animation-work.mjs",
     "check:release": "node scripts/check-release.mjs",
     "deploy": "wrangler deploy",
     "dev": "wrangler dev"

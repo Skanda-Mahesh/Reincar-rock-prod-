@@ -45,6 +45,16 @@ function init() {
   let unsubscribe = null;
   let current = -1;   // band shown in the progress readout
   let position = -1;  // continuous band index: -1 at the intro, 0..3 at each band
+  let warmer = null, nearArt = false, artWarmed = false;
+  function warmFilm() {
+    if (mode !== 'film' || !nearArt || artWarmed) return;
+    artWarmed = true;
+    warmer?.disconnect();
+    for (const img of section.querySelectorAll('img')) {
+      if (img.loading === 'lazy') img.loading = 'eager';
+      img.decode?.().catch(() => {});
+    }
+  }
 
   // Inline styles this module wrote, so each frame only touches what changed and leaving film mode can undo it all.
   const written = new Map();
@@ -85,17 +95,14 @@ function init() {
       syncLoop();
     }, { rootMargin: '30% 0px' }).observe(section);
     // Fetch and decode the art well before the pan needs it (horizontally clipped frames never trip lazy loading).
-    const warmer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      warmer.disconnect();
-      for (const img of section.querySelectorAll('img')) {
-        if (img.loading === 'lazy') img.loading = 'eager';
-        img.decode?.().catch(() => {});
-      }
+    warmer = new IntersectionObserver(([entry]) => {
+      nearArt = entry.isIntersecting;
+      warmFilm();
     }, { rootMargin: '150% 0px' });
     warmer.observe(section);
   } else {
     visible = true;
+    nearArt = true;
     section.classList.add('is-visible');
   }
 
@@ -157,6 +164,7 @@ function init() {
     current = -1;
     position = -1;
     fresh = true;
+    warmFilm();
   }
 
   function leaveFilm() {

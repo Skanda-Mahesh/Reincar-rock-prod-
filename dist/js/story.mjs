@@ -1,7 +1,7 @@
 // Story sections: the split-flap countdown board and the kinetic festival poster
 // (stamped words, a vibrating LOUD., a spring-tilted ticket stub). Everything here is decoration: real text
 // stays in the DOM, the decorative layers are aria-hidden, and reduced motion gets finished, static states.
-import { reducedMotion, finePointer, smallScreen, clamp, damp, onVisibleFrame, pointer, scroll, visibility } from './core.mjs';
+import { reducedMotion, finePointer, smallScreen, clamp, damp, onDemandFrame, pointer, scroll, visibility } from './core.mjs';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -109,6 +109,8 @@ function initCountdown() {
   let inView = false;
   let rollTimer = 0;
   let outSince = 0;
+  let flapLoop = null;
+  const flipping = () => !still() && groups.some(group => group.cells.some(cell => cell.seq));
 
   function landed(cell, final) {
     if (still()) return;
@@ -151,6 +153,7 @@ function initCountdown() {
         order++;
       });
     }
+    flapLoop?.wake();
   }
 
   function scheduleRoll() {
@@ -194,6 +197,7 @@ function initCountdown() {
         });
       }
     } else if (inView) scheduleRoll();
+    flapLoop?.wake();
   }
 
   new MutationObserver(build).observe(host, { childList: true });
@@ -218,9 +222,16 @@ function initCountdown() {
     }
   }, { threshold: [0, 0.5] }).observe(strip);
 
-  onVisibleFrame(seen, (time, dt) => {
-    if (still() || !seen.visible) return;
+  flapLoop = onDemandFrame(seen, (time, dt) => {
     for (const group of groups) for (const cell of group.cells) cell.tick(dt);
+    return flipping();
+  }, flipping);
+  reducedMotion.addEventListener?.('change', () => {
+    if (still()) {
+      clearTimeout(rollTimer); rollTimer = 0;
+      for (const group of groups) group.cells.forEach((cell, i) => { cell.seq = null; cell.show(group.value[i]); });
+    }
+    flapLoop.wake();
   });
 }
 
@@ -236,10 +247,10 @@ function initTicket(section) {
   const shine = glare.firstChild;
   const seen = visibility(ticket, '80px');
   let box = { x: 0, y: 0, w: 1, h: 1 }, area = { y: 0, h: 1 };
-  onMeasure(() => { box = docBox(ticket); area = docBox(section); });
+  onMeasure(() => { box = docBox(ticket); area = docBox(section); tiltLoop.wake(); });
   const spring = { x: 0, y: 0, vx: 0, vy: 0 };
   let resting = true;
-  onVisibleFrame(seen, (time, dt) => {
+  const tiltLoop = onDemandFrame(seen, (time, dt) => {
     if (still() || !seen.visible) return;
     let tx = 0, ty = 0;
     const docY = pointer.y + scroll.y;
@@ -254,12 +265,15 @@ function initTicket(section) {
     spring.x += spring.vx * dt;
     spring.y += spring.vy * dt;
     const settled = Math.abs(spring.x) + Math.abs(spring.y) + Math.abs(spring.vx) + Math.abs(spring.vy) < 0.002;
-    if (settled && resting) return;
+    if (settled && resting) return false;
     resting = settled;
     ticket.style.transform = settled ? '' : `perspective(900px) rotateX(${(-spring.y * 11).toFixed(2)}deg) rotateY(${(spring.x * 15).toFixed(2)}deg)`;
     shine.style.transform = `translate3d(${(spring.x * 28).toFixed(1)}%,${(spring.y * 28).toFixed(1)}%,0)`;
     shine.style.opacity = clamp(Math.hypot(spring.x, spring.y) * 1.1).toFixed(3);
-  });
+  }, () => !still() && finePointer.matches);
+  // A resting pointer effect needs another frame only when its input or geometry changes.
+  for (const name of ['pointermove', 'scroll', 'resize']) addEventListener(name, tiltLoop.wake, { passive: true });
+  for (const query of [finePointer, reducedMotion]) query.addEventListener?.('change', tiltLoop.wake);
 }
 
 function initFestival() {
@@ -332,9 +346,8 @@ function initFestival() {
     sealer.observe(sealRow);
   }
 
-  onVisibleFrame(seen, (time, dt) => {
+  const posterLoop = onDemandFrame(seen, (time, dt) => {
     // Calm devices: the words still stamp in (CSS + the impact shake), but no per-frame drift or buzz.
-    if (still() || !seen.visible || calm()) return;
     // scroll-driven drift: the poster's lines slide against each other as the sheet passes
     const progress = clamp((vh - (box.y - scroll.y)) / (vh + box.h));
     const c = progress - 0.45;
@@ -362,7 +375,8 @@ function initFestival() {
       ring.node.style.transform = `scale(${(0.35 + a * 1.25).toFixed(3)})`;
       ring.node.style.opacity = ((1 - a) * 0.55).toFixed(3);
     }
-  });
+  }, () => !still() && !calm());
+  for (const query of [finePointer, smallScreen, reducedMotion]) query.addEventListener?.('change', posterLoop.wake);
 }
 
 for (const init of [initCountdown, initFestival]) {

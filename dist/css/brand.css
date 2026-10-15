@@ -1,5 +1,5 @@
 /* Brand alignment. The six approved colours are defined once in styles.css.
-   Original assets stay intact; only the ticket logo receives a brand-ink treatment. */
+   Original assets stay intact; footer partner logos use plain white ink. */
 
 /* Keep the original charcoal canvas, as requested after reviewing the colour sample.
    Bigerside uses an installed copy until the official webfont file is supplied. */
@@ -220,6 +220,7 @@ a.button.ticket-link:focus-visible {
 .footer .credits--partners { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .footer .credit-name { font-family: var(--sans); font-size: 1rem; letter-spacing: 0; text-transform: none; }
 .footer .credit-name--producer {
+  color: #fff;
   font-family: var(--serif);
   font-size: clamp(1.75rem, 2.5vw, 2.25rem);
   font-weight: 400;
@@ -230,10 +231,13 @@ a.button.ticket-link:focus-visible {
 .footer .credit::before, .footer .credit::after { display: none; }
 .footer .credit:hover > .eyebrow { color: var(--brand-blush); letter-spacing: .14em; }
 .footer .credit:hover .credit-name :is(span, img) { translate: none; }
-.footer .credit-name .credit-logo { outline: none; }
+.footer .credit-name .credit-logo { outline: none; filter: brightness(0) invert(1); }
 .footer .footer-bottom { margin-top: 12px; }
 
 @media (max-width: 900px) {
+  /* Hide scrollbar chrome from the first paint; touch and keyboard scrolling remain available. */
+  :root { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; }
   /* Tap feedback and a short spring on each toggle; no continuous animation. */
   .menu-toggle { transition: scale .18s ease; }
   .menu-toggle:active { scale: .96; }

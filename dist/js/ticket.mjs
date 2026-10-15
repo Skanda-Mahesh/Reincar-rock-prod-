@@ -4,7 +4,7 @@
 //    the Book tickets link is hovered or focused. On phones and touch screens a tap tears the stub off; it comes back 5 s later.
 // 2) footer: embers rise on a canvas behind it and part around the pointer; Back to top throws sparks.
 // Without JS, or under reduced motion, nothing here runs and the CSS shows the finished static states.
-import { reducedMotion, finePointer, smallScreen, clamp, damp, onVisibleFrame, pointer, scroll, visibility } from './core.mjs';
+import { reducedMotion, finePointer, smallScreen, clamp, onVisibleFrame, onDemandFrame, pointer, scroll, visibility } from './core.mjs';
 
 // Damped spring, semi-implicit Euler with substeps so long frames stay stable.
 const spring = (s, target, k, c, dt) => {
@@ -24,10 +24,15 @@ function initTicket() {
   if (!ticket) return;
   const shadow = stage.querySelector('.ticket-shadow');
   const cta = section.querySelector('.ticket-cta');
+  const foils = [...ticket.querySelectorAll('.ticket-foil-sheet, .ticket-wordmark-foil')];
+  const foilValues = new Map();
 
   // Entrance pose: tipped back, twisted and low; the springs carry it home once the stage is seen.
   const rx = body(54), ry = body(-28), rz = body(-9), ty = body(180), sc = body(.9);
-  let gx = 66, gy = 10, glare = .42, live = false, liveAt = 0, jolted = false, parked = false, rested = false;
+  let live = false, liveAt = 0, jolted = false, parked = false, rested = false;
+  let ticketLoop = null;
+  const calm = () => smallScreen.matches || !finePointer.matches;
+  const wake = () => { rested = false; ticketLoop?.wake(); };
 
   section.classList.add('is-armed');
   const write = () => {
@@ -68,6 +73,7 @@ function initTicket() {
       live = true;
       liveAt = performance.now() / 1000;
       section.classList.add('is-live');
+      ticketLoop?.wake();
     }, { threshold: .3 });
     io.observe(stage);
   } else { live = true; section.classList.add('is-live'); }
@@ -77,7 +83,7 @@ function initTicket() {
     let tornTimer = 0;
     const peel = on => {
       stage.classList.toggle('is-peel', on);
-      if (on) { ry.v -= 45; rz.v += 12; }
+      if (on) { ry.v -= 45; rz.v += 12; wake(); }
     };
     cta.addEventListener('pointerenter', () => peel(true));
     cta.addEventListener('pointerleave', () => peel(false));
@@ -86,6 +92,7 @@ function initTicket() {
     cta.addEventListener('click', () => {
       stage.classList.add('is-torn');
       rz.v += 40; ty.v -= 180;
+      wake();
       clearTimeout(tornTimer);
       tornTimer = setTimeout(() => stage.classList.remove('is-torn'), 1700);
     });
@@ -103,7 +110,7 @@ function initTicket() {
     // The perforation flares, the ticket jolts, the stub rips free and falls.
     stage.classList.add('is-tearing');
     setTimeout(() => stage.classList.remove('is-tearing'), 420);
-    rested = false; ty.v -= 160; rx.v -= 40; rz.v += portrait ? 10 : -14;
+    ty.v -= 160; rx.v -= 40; rz.v += portrait ? 10 : -14; wake();
     const fallen = portrait ? 'translate3d(9cqw,95cqw,0) rotate(26deg) rotateX(-40deg)' : 'translate3d(16cqw,48cqw,0) rotate(40deg) rotateY(-34deg)';
     const fall = stub.animate([
       { transform: 'none', easing: 'cubic-bezier(.2,.8,.3,1)' },
@@ -120,12 +127,12 @@ function initTicket() {
         { transform: portrait ? 'translate3d(0,-1.2cqw,0) rotate(.8deg)' : 'translate3d(-1.2cqw,0,0) rotate(-.8deg)', opacity: 1, offset: .72, easing: 'cubic-bezier(.3,0,.5,1)' },
         { transform: 'none', opacity: 1 }
       ], { duration: 700 });
-      setTimeout(() => { rested = false; ty.v += portrait ? 70 : 0; rz.v += portrait ? -4 : 6; stage.classList.add('is-tearing'); setTimeout(() => stage.classList.remove('is-tearing'), 260); }, 500);
+      setTimeout(() => { ty.v += portrait ? 70 : 0; rz.v += portrait ? -4 : 6; wake(); stage.classList.add('is-tearing'); setTimeout(() => stage.classList.remove('is-tearing'), 260); }, 500);
       back.onfinish = () => { tearing = false; };
     }, 5000);
   });
 
-  onVisibleFrame(seen, (t, dt) => {
+  const park = () => {
     if (reducedMotion.matches) {
       if (!parked) {
         parked = true;
@@ -134,42 +141,34 @@ function initTicket() {
         section.classList.remove('is-armed');
         stage.classList.remove('is-peel', 'is-torn');
       }
-      return;
     }
-    if (!seen.visible || !live) return;
+  };
+  ticketLoop = onDemandFrame(seen, (t, dt) => {
     // Phones and touch screens get the entrance, then a still ticket. The idle float rewrote the ticket's
     // transform and six inherited custom properties every frame, restyling its whole subtree, which made
     // scrolling stutter on phones. The stylesheet's defaults for those properties give the static glare.
-    const calm = smallScreen.matches || !finePointer.matches;
-    if (calm && rested) return;
+    const quiet = calm();
 
-    const left = box.x - scrollX, top = box.y - scroll.y;
+    const left = box.x - scroll.x, top = box.y - scroll.y;
     const cx = left + box.w / 2, cy = top + box.h / 2;
-    const tallCq = box.h / box.w * 100; // ticket height in cqw units
     const bandTop = band.y - scroll.y;
     const small = smallScreen.matches;
     const tracking = finePointer.matches && !small && pointer.active && pointer.y > bandTop && pointer.y < bandTop + band.h;
     const drift = clamp((cy - vh / 2) / vh, -1, 1);
 
-    let tx, tyR, tz, tLift, tGx, tGy, tGlare;
+    let tx, tyR, tz, tLift;
     if (tracking) {
       const lx = clamp((pointer.x - cx) / (box.w * .6), -1, 1);
       const ly = clamp((pointer.y - cy) / (box.h * .85), -1, 1);
       tyR = lx * 17; tx = -ly * 12; tz = -lx * 1.2; tLift = -10;
-      tGx = clamp((pointer.x - left) / box.w * 100, -25, 125);
-      tGy = clamp((pointer.y - top) / box.w * 100, -25, tallCq + 25);
-      tGlare = Math.abs(lx) < .9 && Math.abs(ly) < .9 ? .74 : .52;
-    } else if (calm) {
-      tyR = 0; tx = 0; tz = 0; tLift = 0; tGx = 66; tGy = 10; tGlare = .42;
+    } else if (quiet) {
+      tyR = 0; tx = 0; tz = 0; tLift = 0;
     } else {
       const a = small ? .45 : 1;
       tyR = Math.sin(t * .53) * 7 * a;
       tx = Math.sin(t * .71 + 1.3) * 4 * a + drift * (small ? 6 : 9);
       tz = Math.sin(t * .37) * 1.3 * a;
       tLift = Math.sin(t * .9) * 8 * a;
-      tGx = 50 + tyR / 17 * 50;
-      tGy = tallCq * (.32 - tx / 12 * .45);
-      tGlare = .42;
     }
 
     // The stamp slams down ~1.4s after the entrance starts; the ticket takes the hit.
@@ -183,25 +182,28 @@ function initTicket() {
     spring(ty, tLift, 90 * m, 11 * d, dt);
     spring(sc, 1, 150 * m, 14 * d, dt);
 
-    gx = damp(gx, tGx, 9, dt);
-    gy = damp(gy, tGy, 9, dt);
-    glare = damp(glare, tGlare, 6, dt);
     const fx = clamp(ry.x / 17, -1.4, 1.4), fy = clamp(rx.x / 12, -1.4, 1.4);
-    const holo = .2 + Math.min(.5, Math.abs(fx) * .34 + Math.abs(fy) * .22);
 
     write();
-    if (calm) {
+    if (quiet) {
       const still = [rx, ry, rz, ty, sc].every(b => Math.abs(b.v) < .02);
       if (jolted && t - liveAt > 2.6 && still) rested = true;
-      return;
+      return !rested;
     }
-    const st = ticket.style;
-    st.setProperty('--gx', f2(gx));
-    st.setProperty('--gy', f2(gy));
-    st.setProperty('--fx', fx.toFixed(3));
-    st.setProperty('--fy', fy.toFixed(3));
-    st.setProperty('--glare', f2(glare));
-    st.setProperty('--holo', f2(holo));
+    // The brand layout hides the holo/glare overlays. Only these foil leaves use live values;
+    // writing inherited properties on the whole ticket invalidated every text/logo descendant.
+    const values = [fx.toFixed(3), fy.toFixed(3)];
+    foils.forEach(foil => {
+      const previous = foilValues.get(foil);
+      if (previous?.[0] !== values[0]) foil.style.setProperty('--fx', values[0]);
+      if (previous?.[1] !== values[1]) foil.style.setProperty('--fy', values[1]);
+      foilValues.set(foil, values);
+    });
+  }, () => !reducedMotion.matches && live && !(calm() && rested));
+  for (const query of [finePointer, smallScreen, reducedMotion]) query.addEventListener?.('change', () => {
+    park();
+    if (!reducedMotion.matches && parked) { parked = false; section.classList.add('is-armed'); }
+    wake();
   });
 }
 
