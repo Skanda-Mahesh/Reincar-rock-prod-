@@ -6,6 +6,15 @@ Wrangler publishes that directory to the `reincarock` Worker, configured for
 Production is connected to this repository's `main` branch. Push the reviewed
 commit to `origin/main` to trigger the existing production deployment.
 
+## Repository checkout
+
+This project does not use Git submodules. An unused `site` gitlink previously
+pointed to another repository commit without a corresponding `.gitmodules`
+entry. Cloudflare stopped during repository cloning with "error occurred while
+updating repository submodules", before running any build or deploy command.
+The unused gitlink has been removed; the current website remains in `dist/`.
+`git submodule status` should succeed with no output on a clean checkout.
+
 ## Outstanding brand inputs
 
 The current design can be deployed exactly as shown in localhost, but two items
