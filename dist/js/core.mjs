@@ -68,11 +68,32 @@ export function onFrame(callback) {
   return () => callbacks.delete(callback);
 }
 
+// Keep the same visible animation, but remove its callback entirely while off-screen.
+// Reuses visibility()'s observer so an idle page doesn't need an extra frame loop.
+export function onVisibleFrame(state, callback) {
+  let stop = null;
+  const sync = () => {
+    if (state.visible) stop ||= onFrame(callback);
+    else { stop?.(); stop = null; }
+  };
+  const unwatch = state.subscribe(sync);
+  sync();
+  return () => { unwatch(); stop?.(); stop = null; };
+}
+
 // Live { visible } flag for pausing work while an element is off-screen.
 export function visibility(element, rootMargin = '150px') {
-  const state = { visible: true };
+  const listeners = new Set();
+  const state = {
+    visible: true,
+    subscribe(callback) { listeners.add(callback); return () => listeners.delete(callback); }
+  };
   if (!element || !('IntersectionObserver' in window)) return state;
   state.visible = false;
-  new IntersectionObserver(([entry]) => { state.visible = entry.isIntersecting; }, { rootMargin }).observe(element);
+  new IntersectionObserver(([entry]) => {
+    if (state.visible === entry.isIntersecting) return;
+    state.visible = entry.isIntersecting;
+    for (const listener of listeners) listener();
+  }, { rootMargin }).observe(element);
   return state;
 }

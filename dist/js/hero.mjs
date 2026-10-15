@@ -3,7 +3,7 @@
 // times the type's entrance to it). The reveal is split into angular lanes with their own delay and speed, so
 // neighbouring rays move at different moments. Once it is complete the clip is dropped, so nothing runs afterwards.
 // The CSS keeps the sun hidden until this takes over, and reveals it anyway if this never runs.
-import { reducedMotion } from './core.mjs';
+import { reducedMotion, smallScreen } from './core.mjs';
 
 const ease = t => 1 - Math.pow(1 - t, 3);
 const smooth = t => t * t * (3 - 2 * t);
@@ -26,19 +26,25 @@ function makeLanes(count, steps, from, to, timing) {
 function run(art, end, frame, settle) {
   // The sun burns at full strength while it opens, then settles to its resting opacity (from the CSS).
   // Per-keyframe easing: an easing on the whole effect would bring the fade forward.
-  art.animate([
+  const animation = art.animate([
     { ...settle, opacity: 1, easing: 'cubic-bezier(.22,1,.36,1)' },
     { opacity: 1, offset: 0.6, easing: 'ease-in-out' },
     { rotate: '0deg', scale: '1', opacity: getComputedStyle(art).opacity }
   ], { duration: (end + 0.3) * 1000 });
+  let frameId = 0;
   const step = now => {
     const t = (now - start) / 1000;
     if (t >= end) { art.style.clipPath = ''; return; }
     art.style.clipPath = `polygon(${frame(t)})`;
-    requestAnimationFrame(step);
+    frameId = requestAnimationFrame(step);
   };
   const start = performance.now();
   step(start);
+  return () => {
+    cancelAnimationFrame(frameId);
+    animation.cancel();
+    art.style.clipPath = '';
+  };
 }
 
 const pt = (x, y) => `${x.toFixed(2)}% ${y.toFixed(2)}%`;
@@ -54,7 +60,7 @@ function raysIn(art) {
   ];
   const end = Math.max(...fronts.map(f => f.end));
   const reach = (lane, t) => MAX * smooth(clamp01((t - lane.delay) / lane.duration));
-  run(art, end, t => fronts.map(f => [pt(f.cx, f.cy), ...f.vertices.map(v => {
+  return run(art, end, t => fronts.map(f => [pt(f.cx, f.cy), ...f.vertices.map(v => {
     const r = reach(v.a, t) + (reach(v.b, t) - reach(v.a, t)) * v.blend;
     return pt(Math.min(101, Math.max(-1, f.cx + r * v.x)), Math.min(101, Math.max(-1, f.cy + r * v.y)));
   }), pt(f.cx, f.cy)].join(',')).join(','), { rotate: '10deg', scale: '1.1' });
@@ -69,6 +75,24 @@ function arm(art) {
 
 if (!reducedMotion.matches) {
   const hero = document.querySelector('.hero-art');
-  if (hero) arm(hero).then(() => requestAnimationFrame(() => raysIn(hero)));
-
+  if (hero) {
+    const ready = arm(hero);
+    if (smallScreen.matches && 'IntersectionObserver' in window) {
+      // A phone can restore a lower scroll position on reload. Reveal only when the sun
+      // is actually on screen, and replay the same rays when returning to the hero.
+      let inView = false, cancel = null, generation = 0;
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting === inView) return;
+        inView = entry.isIntersecting;
+        const current = ++generation;
+        cancel?.();
+        cancel = null;
+        if (!inView) return;
+        hero.style.clipPath = 'polygon(0 0,0 0,0 0)';
+        ready.then(() => requestAnimationFrame(() => {
+          if (inView && current === generation && !reducedMotion.matches) cancel = raysIn(hero);
+        }));
+      }, { threshold: .01 }).observe(hero.parentElement);
+    } else ready.then(() => requestAnimationFrame(() => raysIn(hero)));
+  }
 }

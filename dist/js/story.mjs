@@ -1,7 +1,7 @@
 // Story sections: the split-flap countdown board and the kinetic festival poster
 // (stamped words, a vibrating LOUD., a spring-tilted ticket stub). Everything here is decoration: real text
 // stays in the DOM, the decorative layers are aria-hidden, and reduced motion gets finished, static states.
-import { reducedMotion, finePointer, smallScreen, clamp, damp, onFrame, pointer, scroll, visibility } from './core.mjs';
+import { reducedMotion, finePointer, smallScreen, clamp, damp, onVisibleFrame, pointer, scroll, visibility } from './core.mjs';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -218,7 +218,7 @@ function initCountdown() {
     }
   }, { threshold: [0, 0.5] }).observe(strip);
 
-  onFrame((time, dt) => {
+  onVisibleFrame(seen, (time, dt) => {
     if (still() || !seen.visible) return;
     for (const group of groups) for (const cell of group.cells) cell.tick(dt);
   });
@@ -239,7 +239,7 @@ function initTicket(section) {
   onMeasure(() => { box = docBox(ticket); area = docBox(section); });
   const spring = { x: 0, y: 0, vx: 0, vy: 0 };
   let resting = true;
-  onFrame((time, dt) => {
+  onVisibleFrame(seen, (time, dt) => {
     if (still() || !seen.visible) return;
     let tx = 0, ty = 0;
     const docY = pointer.y + scroll.y;
@@ -332,7 +332,7 @@ function initFestival() {
     sealer.observe(sealRow);
   }
 
-  onFrame((time, dt) => {
+  onVisibleFrame(seen, (time, dt) => {
     // Calm devices: the words still stamp in (CSS + the impact shake), but no per-frame drift or buzz.
     if (still() || !seen.visible || calm()) return;
     // scroll-driven drift: the poster's lines slide against each other as the sheet passes

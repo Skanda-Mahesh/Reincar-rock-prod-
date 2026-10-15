@@ -4,7 +4,7 @@
 //    the Book tickets link is hovered or focused. On phones and touch screens a tap tears the stub off; it comes back 5 s later.
 // 2) footer: embers rise on a canvas behind it and part around the pointer; Back to top throws sparks.
 // Without JS, or under reduced motion, nothing here runs and the CSS shows the finished static states.
-import { reducedMotion, finePointer, smallScreen, clamp, damp, onFrame, pointer, scroll, visibility } from './core.mjs';
+import { reducedMotion, finePointer, smallScreen, clamp, damp, onVisibleFrame, pointer, scroll, visibility } from './core.mjs';
 
 // Damped spring, semi-implicit Euler with substeps so long frames stay stable.
 const spring = (s, target, k, c, dt) => {
@@ -125,7 +125,7 @@ function initTicket() {
     }, 5000);
   });
 
-  onFrame((t, dt) => {
+  onVisibleFrame(seen, (t, dt) => {
     if (reducedMotion.matches) {
       if (!parked) {
         parked = true;
@@ -247,8 +247,8 @@ function initFooter() {
     g.fillRect(0, 0, 64, 64);
     return c;
   };
-  const hot = sprite([[0, 'rgba(255,250,228,1)'], [.1, 'rgba(255,222,140,.95)'], [.26, 'rgba(255,132,44,.5)'], [.55, 'rgba(205,64,22,.14)'], [1, 'rgba(155,42,28,0)']]);
-  const warm = sprite([[0, 'rgba(255,196,118,1)'], [.12, 'rgba(255,124,44,.85)'], [.32, 'rgba(205,64,26,.3)'], [1, 'rgba(120,30,20,0)']]);
+  const hot = sprite([[0, 'rgba(203,198,168,1)'], [.1, 'rgba(193,131,80,.95)'], [.26, 'rgba(193,131,80,.5)'], [.55, 'rgba(193,131,80,.14)'], [1, 'rgba(126,32,32,0)']]);
+  const warm = sprite([[0, 'rgba(193,131,80,1)'], [.12, 'rgba(193,131,80,.85)'], [.32, 'rgba(193,131,80,.3)'], [1, 'rgba(100,24,24,0)']]);
 
   // Particle pool (no allocation per frame). Embers drift behind the content; sparks fly in front of it.
   const MAX = smallScreen.matches ? 140 : 280;
@@ -285,7 +285,7 @@ function initFooter() {
     fctx.setTransform(1, 0, 0, 1, 0, 0); fctx.clearRect(0, 0, fore.width, fore.height);
   };
 
-  onFrame((t, dt) => {
+  onVisibleFrame(seen, (t, dt) => {
     if (reducedMotion.matches) {
       if (!parked) { parked = true; clearAll(); }
       return;
@@ -347,5 +347,5 @@ function initFooter() {
 
 if (!reducedMotion.matches) {
   initTicket();
-  initFooter();
+  // Production and partner credits stay still and readable.
 }

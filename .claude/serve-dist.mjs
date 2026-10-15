@@ -6,7 +6,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
-const root = path.resolve(process.argv[2] ?? 'tmp/package-spelling/dist');
+const root = path.resolve(process.argv[2] ?? 'dist');
 const port = Number(process.argv[3] ?? process.env.PORT ?? 4173);
 
 const types = {
@@ -45,13 +45,21 @@ function loadHeaderRules(file) {
 const headerRules = loadHeaderRules(path.join(root, '_headers'));
 
 createServer(async (req, res) => {
-  const urlPath = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  const requestUrl = new URL(req.url, 'http://localhost');
+  const urlPath = decodeURIComponent(requestUrl.pathname);
   let file = path.join(root, urlPath);
   if (file !== root && !file.startsWith(root + path.sep)) {
     res.writeHead(403).end('Forbidden');
     return;
   }
   try {
+    // Local review tools stay outside dist/ and are never published by Wrangler.
+    if (urlPath === '/_preview/mobile') {
+      const body = await readFile(new URL('./preview-mobile.html', import.meta.url));
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+        .end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
     if ((await stat(file)).isDirectory()) file = path.join(file, 'index.html');
     const body = await readFile(file);
     const headers = {
@@ -59,6 +67,10 @@ createServer(async (req, res) => {
       'Cache-Control': 'no-store',
     };
     for (const rule of headerRules) if (rule.pattern.test(urlPath)) Object.assign(headers, rule.headers);
+    // Permit only the same-origin local phone frame; production keeps dist/_headers unchanged.
+    if (path.extname(file) === '.html' && requestUrl.searchParams.get('_preview') === 'mobile') {
+      headers['X-Frame-Options'] = 'SAMEORIGIN';
+    }
     res.writeHead(200, headers).end(req.method === 'HEAD' ? undefined : body);
     console.log(`200 ${req.method} ${urlPath}`);
   } catch {

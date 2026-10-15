@@ -68,13 +68,14 @@ function initHeader() {
    --------------------------------------------------------------------------------------------- */
 const magnet = { wake() {} };
 function initMagnet() {
+  if (!document.querySelector('.button:not(.ticket-link)')) return;
   const RADIUS = 70, MAX = 14, STIFFNESS = 210, DAMPING = 17;
   const items = new Map();
   let unsubscribe = null;
 
   function measure() {
     const seen = new Set();
-    for (const el of document.querySelectorAll('.button')) {
+    for (const el of document.querySelectorAll('.button:not(.ticket-link)')) {
       seen.add(el);
       let item = items.get(el);
       if (!item) {
@@ -293,14 +294,14 @@ function initAsh() {
       if (f.ember) {
         const flicker = 0.75 + 0.25 * Math.sin(time * 9 + f.phase * 3);
         ctx.globalAlpha = Math.min(1, f.alpha * flicker * fade);
-        ctx.fillStyle = '#ff6a1f';
+        ctx.fillStyle = '#c18350';
         ctx.beginPath(); ctx.arc(f.x, f.y, f.size * 2.6, 0, Math.PI * 2); ctx.globalAlpha *= 0.18; ctx.fill();
         ctx.globalAlpha = Math.min(1, f.alpha * flicker * fade);
-        ctx.fillStyle = '#ffc48a';
+        ctx.fillStyle = '#c18350';
         ctx.beginPath(); ctx.arc(f.x, f.y, f.size * 0.7, 0, Math.PI * 2); ctx.fill();
       } else {
         ctx.globalAlpha = f.alpha * fade;
-        ctx.fillStyle = '#c9b597';
+        ctx.fillStyle = '#ddbbb4';
         ctx.fillRect(f.x, f.y, f.size, f.size * 0.75);
       }
     }
@@ -320,5 +321,5 @@ if (motionAllowed()) {
     finePointer.removeEventListener('change', lateCursor);
     initPointerFx();
   });
-  safely('ash', initAsh);
+  // The brand-aligned layout keeps the atmosphere static.
 }

@@ -1,7 +1,7 @@
 /* Hero: a poster. The wordmark is set in Anton with a risograph-style offset print; the venue name links
    to Google Maps. One short entrance on load: the sun's rays grow out of the dark, then the type lands. */
 
-.hero{--hero-gutter:clamp(16px,4vw,56px);--hero-rule:rgb(188 168 140/.45);--hero-soft:#d9c7a8;position:relative;isolation:isolate;overflow:clip;min-height:100vh;min-height:100svh;padding:0;color:var(--text);background:radial-gradient(ellipse 72% 58% at 50% 46%,#1d1511,rgb(14 10 8/0) 72%),var(--background)}
+.hero{--hero-gutter:clamp(16px,4vw,56px);--hero-rule:rgb(var(--brand-blush-rgb) / 0.45);--hero-soft:var(--brand-blush);position:relative;isolation:isolate;overflow:clip;min-height:100vh;min-height:100svh;padding:0;color:var(--text);background:radial-gradient(ellipse 72% 58% at 50% 46%,var(--brand-deep),rgb(var(--brand-deep-rgb) / 0) 72%),var(--background)}
 
 /* ---------- Composition ---------- */
 .hero-inner{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;min-height:100svh;padding:calc(var(--header-h) + clamp(14px,3.5svh,40px)) var(--hero-gutter) clamp(70px,10svh,100px);text-align:center}
@@ -79,7 +79,7 @@
 .hero .corner-tr::after,.hero .corner-br::after{right:0}
 
 .hero-footnote{position:absolute;left:56px;right:56px;bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:.75rem;line-height:1.4;letter-spacing:.16em;text-transform:uppercase;color:var(--hero-soft)}
-.hero-footnote::before{content:"";order:1;flex:1;height:1px;background:linear-gradient(90deg,rgb(188 168 140/.06),rgb(188 168 140/.32) 50%,rgb(188 168 140/.06))}
+.hero-footnote::before{content:"";order:1;flex:1;height:1px;background:linear-gradient(90deg,rgb(var(--brand-blush-rgb) / 0.06),rgb(var(--brand-blush-rgb) / 0.32) 50%,rgb(var(--brand-blush-rgb) / 0.06))}
 .hero-footnote span:last-child{order:2;margin-right:-.18em}
 
 /* ---------- Wide screens: a big logo, with the info flanking its tail ----------
@@ -90,7 +90,7 @@
 @media (min-width:1000px) and (min-height:600px){
   .hero{--logo-w:min(84vw,1100px,calc((100svh - 185px) * 1.33))}
   .hero-art{width:calc(var(--logo-w) * .955);translate:-50% calc(-50% - var(--logo-w) * .018)}
-  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:0;height:clamp(90px,15svh,150px);pointer-events:none;background:linear-gradient(rgb(14 10 8/0),var(--background) 85%)}
+  .hero::after{content:"";position:absolute;left:0;right:0;bottom:0;z-index:0;height:clamp(90px,15svh,150px);pointer-events:none;background:linear-gradient(rgb(var(--brand-deep-rgb) / 0),var(--background) 85%)}
   .hero-info{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--logo-w) * .15) minmax(0,1fr);align-items:start;position:relative;z-index:1;width:100%;max-width:1400px;margin-top:calc(var(--logo-w) * -.18)}
   .hero-where{grid-column:1;display:flex;flex-direction:column;align-items:flex-end;text-align:right}
   .hero-what{grid-column:3;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
