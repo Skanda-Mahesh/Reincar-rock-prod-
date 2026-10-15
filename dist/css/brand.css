@@ -246,6 +246,22 @@ a.button.ticket-link:focus-visible {
   html.js .site-header nav::before { background: var(--canvas); }
   html.js .site-header nav::after { display: none; }
   html.js .site-header nav > a.button.ticket-link { min-height: 52px; }
+  /* Preserve the menu entrance after the shared booking-button styles above.
+     The curtain takes .6s; its booking action appears only after it has landed. */
+  html.js .site-header nav > a.nav-ticket {
+    opacity: 0;
+    visibility: hidden;
+    translate: 0 42px;
+    transition: opacity .2s ease, visibility 0s linear .2s, translate 0s linear .3s,
+      background-color .2s ease, border-color .2s ease;
+  }
+  html.js .site-header:has(.menu-toggle[aria-expanded="true"]) nav > a.nav-ticket {
+    opacity: 1;
+    visibility: visible;
+    translate: none;
+    transition: opacity .4s ease .62s, visibility 0s linear .62s,
+      translate .65s var(--ease-out) .62s, background-color .2s ease, border-color .2s ease;
+  }
   .footer .credits--partners .credit:nth-child(3) { border-left: 1px solid var(--line); border-top: 0; padding-left: 22px; }
 }
 @keyframes menu-button-open {

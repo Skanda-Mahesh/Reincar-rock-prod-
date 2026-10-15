@@ -240,6 +240,8 @@
 .footer .credit-logo--tht{--logo-h:108px}
 .footer .credit-logo--skillbox{--logo-h:34px}
 .footer .credit-logo--gigman{--logo-h:46px}
+/* Frame the artwork inside the supplied square PNG's transparent padding. */
+.footer .credit-name .credit-logo--gigman{width:calc(var(--logo-h) * 3.968254);object-fit:cover}
 @media(max-width:700px){.footer .credit-logo--catalyst{--logo-h:76px}.footer .credit-logo--tht{--logo-h:88px}.footer .credit-logo--skillbox{--logo-h:28px}.footer .credit-logo--gigman{--logo-h:38px}}
 .footer-when{grid-column:1;font-size:.75rem;line-height:1.8;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 /* The wordmark matches the hero's: paper ink with an oxblood misregistration offset. */
