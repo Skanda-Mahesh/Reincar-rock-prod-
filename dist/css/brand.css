@@ -162,6 +162,15 @@ a.button.ticket-link:focus-visible {
 .tickets-glow, .tickets-smoke, .tickets-edge { display: none; }
 #tickets-title { color: var(--brand-sand); text-shadow: none; }
 .tickets-lede, .ticket-date, .ticket-credit { color: var(--brand-sand); }
+.ticket-invitation {
+  margin: 20px 0 24px;
+  max-width: 28ch;
+  color: var(--brand-sand);
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  line-height: 1.15;
+  text-transform: uppercase;
+}
 .ticket-date::before { background: var(--brand-clay); box-shadow: none; }
 .ticket-main { background: var(--brand-sand); }
 .ticket-stub { background: var(--brand-sand); }
@@ -191,7 +200,7 @@ a.button.ticket-link:focus-visible {
   .ticket-stamp { top: 6.5cqw; width: 25cqw; }
 }
 
-/* The event identity leads; production credits and event partners have separate rows. */
+/* The event identity leads; all production and partner credits share one readable row. */
 .footer { background: var(--canvas); }
 .footer .footer-wordmark {
   width: 230px;
@@ -216,13 +225,37 @@ a.button.ticket-link:focus-visible {
   text-transform: uppercase;
 }
 .footer .credits { margin: 0; }
-.footer .credits--brands { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.footer .credits--partners { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.footer .credits--all {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(168px, 1fr);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.footer .credits--all::-webkit-scrollbar { display: none; }
+.footer .credits--all .credit {
+  min-width: 0;
+  padding-inline: 16px;
+  border-top: 0;
+  border-left: 1px solid var(--line);
+  scroll-snap-align: start;
+}
+.footer .credits--all .credit:first-child { border-left: 0; }
+.footer .credits--all .credit > .eyebrow { text-align: center; }
+.footer .credits--all .credit-name { min-height: 108px; justify-content: center; }
+.footer .credits--all .credit-logo--catalyst { --logo-h: 84px; }
+.footer .credits--all .credit-logo--tht { --logo-h: 96px; }
+.footer .credits--all .credit-logo--skillbox { --logo-h: 26px; }
+.footer .credits--all .credit-logo--gigman { --logo-h: 34px; }
+.credit-row-hint { display: none; margin: 12px 0 0; color: var(--brand-blush); font-size: .6875rem; }
+@media (max-width: 1050px) { .credit-row-hint { display: block; } }
 .footer .credit-name { font-family: var(--sans); font-size: 1rem; letter-spacing: 0; text-transform: none; }
 .footer .credit-name--producer {
   color: #fff;
   font-family: var(--serif);
-  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-size: clamp(1.4rem, 2vw, 1.8rem);
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: .02em;
@@ -266,7 +299,6 @@ a.button.ticket-link:focus-visible {
     transition: opacity .4s ease .62s, visibility 0s linear .62s,
       translate .65s var(--ease-out) .62s, background-color .2s ease, border-color .2s ease;
   }
-  .footer .credits--partners .credit:nth-child(3) { border-left: 1px solid var(--line); border-top: 0; padding-left: 22px; }
 }
 @keyframes menu-button-open {
   0% { scale: 1; }
@@ -285,13 +317,7 @@ a.button.ticket-link:focus-visible {
   .tickets-atmos::after { width: 75vw; left: -18%; bottom: -5%; }
   .gig-notice { padding-top: 48px; }
   .footer-credit-group { margin-inline: 6%; }
-  .footer .credits--brands, .footer .credits--partners { grid-template-columns: 1fr; }
-  .footer .credit, .footer .credits--partners .credit:nth-child(3) {
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding: 22px 0;
-  }
-  .footer .credit:first-child { border-top: 0; }
+  .footer .credits--all .credit { padding-block: 22px; }
   .footer .credit-name { flex-direction: row; align-items: center; }
   .footer .credit-group-label { font-size: .6875rem; }
   .tickets a.button.ticket-link { display: flex; width: 100%; }

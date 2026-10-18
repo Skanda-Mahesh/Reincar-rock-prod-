@@ -56,7 +56,9 @@
 /* The four bands, the strongest reason to come, right under the date */
 .hero-lineup{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px .7em;margin-top:clamp(8px,1.6svh,16px);font-family:var(--serif);font-size:clamp(1.05rem,.9rem + .55vw,1.45rem);line-height:1.2;letter-spacing:.06em;text-transform:uppercase;color:var(--paper)}
 .hero-lineup i{font-style:normal;color:var(--red-hot)}
-.hero-lineup span:not(.sr-only){white-space:nowrap}
+.hero-lineup span:not(.sr-only),.hero-lineup a{white-space:nowrap}
+.hero-lineup a{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:.22em;text-decoration-thickness:1px;transition:text-decoration-color .2s ease}
+.hero-lineup a:is(:hover,:focus-visible){text-decoration-color:currentColor}
 .hero-date-sep{color:var(--hero-rule)}
 
 .hero-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 30px;margin-top:clamp(18px,3.4svh,36px)}
