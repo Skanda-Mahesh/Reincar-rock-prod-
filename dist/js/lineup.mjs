@@ -35,7 +35,41 @@ function init() {
     heat: el.querySelector('.band-heat'),
     center: 0,
     lit: false,
+    inView: false,
+    ready: false,
+    preparing: null,
   }));
+  const bandByElement = new Map(bands.map(band => [band.el, band]));
+  const imageWork = new WeakMap();
+
+  // Share decode work between nearby stack cards and the desktop film. A failed image must not
+  // hold its entire card hidden; load/error is also the fallback for browsers without decode().
+  function loaded(img) {
+    if (img.complete) return Promise.resolve();
+    return new Promise(resolve => {
+      const finish = () => {
+        img.removeEventListener('load', finish);
+        img.removeEventListener('error', finish);
+        resolve();
+      };
+      img.addEventListener('load', finish);
+      img.addEventListener('error', finish);
+      if (img.complete) finish();
+    });
+  }
+  function prepareImage(img) {
+    if (imageWork.has(img)) return imageWork.get(img);
+    if (img.loading === 'lazy') img.loading = 'eager';
+    const work = img.decode ? img.decode().catch(() => loaded(img)) : loaded(img);
+    imageWork.set(img, work);
+    return work;
+  }
+  function prepareBand(band) {
+    band.preparing ||= Promise.all([...band.el.querySelectorAll('img')].map(prepareImage)).then(() => {
+      band.ready = true;
+      revealBand(band);
+    });
+  }
 
   let mode = '';
   let geo = null;      // cached film geometry, rebuilt by measure()
@@ -45,15 +79,12 @@ function init() {
   let unsubscribe = null;
   let current = -1;   // band shown in the progress readout
   let position = -1;  // continuous band index: -1 at the intro, 0..3 at each band
-  let warmer = null, nearArt = false, artWarmed = false;
+  let warmer = null, stackWarmer = null, nearArt = false, artWarmed = false;
   function warmFilm() {
     if (mode !== 'film' || !nearArt || artWarmed) return;
     artWarmed = true;
     warmer?.disconnect();
-    for (const img of section.querySelectorAll('img')) {
-      if (img.loading === 'lazy') img.loading = 'eager';
-      img.decode?.().catch(() => {});
-    }
+    for (const img of section.querySelectorAll('img')) prepareImage(img);
   }
 
   // Inline styles this module wrote, so each frame only touches what changed and leaving film mode can undo it all.
@@ -70,20 +101,46 @@ function init() {
   const wantsFilm = () => wide.matches && finePointer.matches && !reducedMotion.matches;
 
   // ---- Reveals (intro in both modes, band cards in stack mode) ----
+  function revealBand(band) {
+    // A decode may finish after scrolling away or switching to the desktop film. Save the
+    // finished image, but keep the one-shot entrance for the next visible stack intersection.
+    if (mode !== 'stack' || !band.inView || !band.ready) return;
+    band.el.classList.add('is-in');
+    revealer?.unobserve(band.el);
+  }
   const revealer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     for (const entry of entries) {
+      const band = bandByElement.get(entry.target);
+      if (band) {
+        band.inView = entry.isIntersecting;
+        if (mode === 'stack' && band.inView) {
+          prepareBand(band);
+          revealBand(band);
+        }
+        continue;
+      }
       if (!entry.isIntersecting) continue;
       entry.target.classList.add('is-in');
       revealer.unobserve(entry.target);
     }
   }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 }) : null;
 
+  let observedMode = '', observedReduced = null;
   function observeReveals() {
+    if (observedMode === mode && observedReduced === reducedMotion.matches) return;
+    observedMode = mode;
+    observedReduced = reducedMotion.matches;
+    revealer?.disconnect();
+    stackWarmer?.disconnect();
+    for (const band of bands) band.inView = false;
     const targets = mode === 'film' ? [intro] : [intro, ...bands.map(band => band.el)];
     for (const target of targets) {
       if (!target || target.classList.contains('is-in')) continue;
       if (reducedMotion.matches || !revealer) target.classList.add('is-in');
       else revealer.observe(target);
+    }
+    if (mode === 'stack' && !reducedMotion.matches) {
+      for (const band of bands) if (!band.preparing) stackWarmer?.observe(band.el);
     }
   }
 
@@ -100,6 +157,15 @@ function init() {
       warmFilm();
     }, { rootMargin: '150% 0px' });
     warmer.observe(section);
+    // Warm only the approaching cards on mobile, rather than decoding the whole lineup at once.
+    stackWarmer = new IntersectionObserver(entries => {
+      if (mode !== 'stack') return;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        prepareBand(bandByElement.get(entry.target));
+        stackWarmer.unobserve(entry.target);
+      }
+    }, { rootMargin: '100% 0px' });
   } else {
     visible = true;
     nearArt = true;
@@ -122,7 +188,6 @@ function init() {
       section.classList.toggle('is-film', mode === 'film');
       section.classList.toggle('is-stack', mode === 'stack');
       if (mode === 'film') enterFilm(); else leaveFilm();
-      observeReveals();
       if (mode === 'film') measure();
       if (anchor >= 0) {
         if (mode === 'film' && geo) scrollTo({ top: stopScroll(anchor), behavior: 'instant' });
@@ -138,6 +203,7 @@ function init() {
         fresh = true;
       }
     }
+    observeReveals();
     syncLoop();
   }
 

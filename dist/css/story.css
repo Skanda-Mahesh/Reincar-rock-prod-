@@ -127,6 +127,19 @@
   84%{transform:scale(.995)}
   100%{opacity:1;transform:none;filter:none}
 }
+/* Touch browsers can leave hairline edges around rotated, filtered text layers. Keep the
+   same stamp timing and movement without blur or a permanently promoted word layer. */
+@media (hover:none),(max-width:700px){
+  .gig-word{will-change:auto}
+  .gig-notice.is-stamped .gig-ink{animation-name:story-slam-calm}
+}
+@keyframes story-slam-calm{
+  0%{opacity:0;transform:scale(2.3) rotate(-4deg);animation-timing-function:cubic-bezier(.55,0,.9,.4)}
+  46%{opacity:1;transform:scale(.93) rotate(.4deg);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
+  66%{transform:scale(1.035) rotate(-.2deg)}
+  84%{transform:scale(.995)}
+  100%{opacity:1;transform:none}
+}
 
 /* layout: the headline on the left with the copy beside it, the ticket sticker centred underneath */
 #festival .gig-head{display:flex;align-items:center;justify-content:space-between;gap:clamp(32px,5vw,90px)}
