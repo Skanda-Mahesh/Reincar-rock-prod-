@@ -1,0 +1,84 @@
+/* Ticket-stub promotion. The fixed strip never enters the hero's vh layout. */
+:root { --promo-height: 0px; }
+:root[data-promotion] { --promo-height: 38px; }
+html { scroll-padding-top: calc(100px + var(--promo-height)); }
+.site-header { top: var(--promo-height); }
+.promo-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  height: var(--promo-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 12px;
+  background: var(--brand-sand);
+  color: var(--brand-wine);
+  border-bottom: 1px dashed var(--brand-wine);
+  font-family: 'Space Mono', 'Courier New', monospace;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  color-scheme: light;
+}
+.promo-bar button {
+  flex: none;
+  height: 26px;
+  margin: 0;
+  border-radius: 0;
+  font: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+  color: inherit;
+}
+.promo-prefix { flex: none; }
+.promo-code {
+  padding: 0 10px;
+  border: 1px solid currentColor;
+  border-inline-style: dashed;
+  background: transparent;
+  font-weight: 700 !important;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  user-select: all;
+}
+.promo-offer { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.promo-copy {
+  width: calc(9ch + 18px);
+  padding: 0 8px;
+  border: 1px solid var(--brand-wine);
+  background: var(--brand-wine);
+  color: var(--brand-sand) !important;
+}
+.promo-close {
+  width: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 20px !important;
+}
+.promo-code:hover, .promo-close:hover { background: var(--brand-blush); }
+.promo-copy:hover { background: var(--brand-deep); }
+.promo-bar button:focus-visible {
+  outline: 2px solid var(--brand-wine);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.promo-short { display: none; }
+@media (max-width: 900px) {
+  html.js .site-header nav { top: var(--promo-height); }
+}
+@media (max-width: 600px) {
+  :root[data-promotion] { --promo-height: 34px; }
+  html { scroll-padding-top: calc(88px + var(--promo-height)); }
+  .promo-bar { gap: 5px; padding-inline: 6px; font-size: clamp(10px, 3.1vw, 12px); }
+  .promo-bar[data-expires] { font-size: clamp(9px, 2.7vw, 12px); }
+  .promo-bar button { height: 24px; }
+  .promo-code { padding-inline: 6px; letter-spacing: .04em; }
+  .promo-copy { width: calc(9ch + 12px); padding-inline: 5px; }
+  .promo-close { width: 24px; }
+  .promo-wide { display: none; }
+  .promo-short { display: inline; }
+}
+/* Deliberately no entrance or dismissal animation, including reduced motion. */
