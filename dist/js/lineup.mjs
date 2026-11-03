@@ -38,6 +38,7 @@ function init() {
     inView: false,
     ready: false,
     preparing: null,
+    active: false,
   }));
   const bandByElement = new Map(bands.map(band => [band.el, band]));
   const imageWork = new WeakMap();
@@ -74,12 +75,13 @@ function init() {
   let mode = '';
   let geo = null;      // cached film geometry, rebuilt by measure()
   let x = 0;           // damped pan position in px
+  let renderedPan = NaN;
   let fresh = true;    // jump straight to the target on the next frame
   let visible = false;
   let unsubscribe = null;
   let current = -1;   // band shown in the progress readout
   let position = -1;  // continuous band index: -1 at the intro, 0..3 at each band
-  let warmer = null, stackWarmer = null, nearArt = false, artWarmed = false;
+  let warmer = null, stackWarmer = null, cardVisibility = null, nearArt = false, artWarmed = false;
   function warmFilm() {
     if (mode !== 'film' || !nearArt || artWarmed) return;
     artWarmed = true;
@@ -99,6 +101,11 @@ function init() {
   }
 
   const wantsFilm = () => wide.matches && finePointer.matches && !reducedMotion.matches;
+  function activate(band, active) {
+    if (band.active === active) return;
+    band.active = active;
+    band.el.classList.toggle('is-near', active);
+  }
 
   // ---- Reveals (intro in both modes, band cards in stack mode) ----
   function revealBand(band) {
@@ -132,6 +139,7 @@ function init() {
     observedReduced = reducedMotion.matches;
     revealer?.disconnect();
     stackWarmer?.disconnect();
+    cardVisibility?.disconnect();
     for (const band of bands) band.inView = false;
     const targets = mode === 'film' ? [intro] : [intro, ...bands.map(band => band.el)];
     for (const target of targets) {
@@ -142,6 +150,10 @@ function init() {
     if (mode === 'stack' && !reducedMotion.matches) {
       for (const band of bands) if (!band.preparing) stackWarmer?.observe(band.el);
     }
+    for (const band of bands) {
+      activate(band, mode === 'stack' && !cardVisibility);
+      if (mode === 'stack' && !reducedMotion.matches) cardVisibility?.observe(band.el);
+    }
   }
 
   // ---- Visibility: run the frame loop only while the section is near the viewport ----
@@ -149,6 +161,8 @@ function init() {
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       section.classList.toggle('is-visible', visible);
+      if (visible) { fresh = true; renderedPan = NaN; }
+      else if (mode === 'film') for (const band of bands) activate(band, false);
       syncLoop();
     }, { rootMargin: '30% 0px' }).observe(section);
     // Fetch and decode the art well before the pan needs it (horizontally clipped frames never trip lazy loading).
@@ -166,6 +180,11 @@ function init() {
         stackWarmer.unobserve(entry.target);
       }
     }, { rootMargin: '100% 0px' });
+    // Keep monitoring cards after their one-shot entrance, so distant smoke/rings can sleep.
+    cardVisibility = new IntersectionObserver(entries => {
+      if (mode !== 'stack') return;
+      for (const entry of entries) activate(bandByElement.get(entry.target), entry.isIntersecting);
+    }, { rootMargin: '25% 0px' });
   } else {
     visible = true;
     nearArt = true;
@@ -174,9 +193,11 @@ function init() {
 
   function syncLoop() {
     const run = mode === 'film' && visible && geo;
-    if (run && !unsubscribe) { fresh = true; unsubscribe = onFrame(frame); }
+    if (run && !unsubscribe) unsubscribe = onFrame(frame);
     else if (!run && unsubscribe) { unsubscribe(); unsubscribe = null; }
   }
+  // A resting strip needs no frame callback. Native scroll wakes one shared loop.
+  addEventListener('scroll', syncLoop, { passive: true });
 
   // ---- Mode switching ----
   function applyMode() {
@@ -235,6 +256,7 @@ function init() {
 
   function leaveFilm() {
     geo = null;
+    renderedPan = NaN;
     section.style.height = '';
     for (const [el, cache] of written) for (const prop in cache) el.style[prop] = '';
     written.clear();
@@ -268,6 +290,8 @@ function init() {
     // Section = the pinned stage plus the scroll distance that drives the pan.
     const height = `${Math.round(stageH + startHold + travel + endHold)}px`;
     if (section.style.height !== height) section.style.height = height;
+    renderedPan = NaN;
+    fresh = true;
   }
 
   // Each segment eases into its stop, so every band frame settles in the centre before the strip moves on.
@@ -286,10 +310,11 @@ function init() {
   function frame(time, dt) {
     if (!geo) return;
     const target = targetX(scroll.y);
-    x = fresh ? target : damp(x, target, 9, dt);
-    if (Math.abs(target - x) < 0.05) x = target;
+    x = fresh ? target : damp(x, target, 18, dt);
+    if (Math.abs(target - x) < 0.25 / (devicePixelRatio || 1)) x = target;
     fresh = false;
     render();
+    if (x === target) { unsubscribe?.(); unsubscribe = null; }
   }
 
   function render() {
@@ -297,6 +322,8 @@ function init() {
     const dpr = devicePixelRatio || 1;
     const px = v => `${Math.round(v * dpr) / dpr}px`;
     const pan = Math.round(x * dpr) / dpr;
+    if (pan === renderedPan) return;
+    renderedPan = pan;
 
     write(film, 'transform', `translate3d(${-pan}px,0,0)`);
 
@@ -321,7 +348,8 @@ function init() {
     bands.forEach((band, i) => {
       const rel = (band.center - pan - vw / 2) / vw; // 0 = centred, +1 = a screen to the right
       const distance = Math.abs(rel);
-      if (distance > 1.4) return; // off-screen: leave the last state in place
+      activate(band, distance <= 1.05);
+      if (distance > 1.05) return; // outside the viewport plus a small prewarming margin
       const arrive = clamp((0.95 - rel) / 0.75);
       // Depth: the frame itself is the far plane; ring, numerals, print and logo ride progressively faster.
       // Leading layers only ever spill past the frame edge that is off-screen, so the clipping never shows.

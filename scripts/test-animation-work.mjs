@@ -26,7 +26,7 @@ function element(rect = { left: 0, top: 0, width: 400, height: 600 }) {
 }
 
 async function runtime(kind, { mobile = true, unrevealed = false, deferredImages = false, decodeImages = true, reduced = false, intersection = true } = {}) {
-  const frames = new Map(), observers = [], queries = new Map(), timers = new Map();
+  const frames = new Map(), observers = [], queries = new Map(), timers = new Map(), windowEvents = new Map();
   let now = 0, next = 0, mutation;
   const root = element(), section = element({ left: 0, top: 2000, width: 1280, height: 4000 });
   root.dataset = {};
@@ -84,7 +84,7 @@ async function runtime(kind, { mobile = true, unrevealed = false, deferredImages
     getElementById: id => id === 'lineup' && kind === 'lineup' ? section : null };
   const context = vm.createContext({ document, location: { search: '' }, URLSearchParams, matchMedia: query,
     innerWidth: mobile ? 390 : 1280, innerHeight: 900, devicePixelRatio: 1, scrollX: 0, scrollY: 0,
-    addEventListener() {}, console, performance: { now: () => now },
+    addEventListener(name, callback) { if (!windowEvents.has(name)) windowEvents.set(name, []); windowEvents.get(name).push(callback); }, console, performance: { now: () => now },
     getComputedStyle: () => ({ flexDirection: mobile ? 'column' : 'row', top: '80px' }),
     requestAnimationFrame(callback) { frames.set(++next, callback); return next; },
     setTimeout(callback, delay) { timers.set(++next, { callback, at: now + delay }); return next; },
@@ -103,15 +103,69 @@ async function runtime(kind, { mobile = true, unrevealed = false, deferredImages
   await core.link(() => { throw Error('Unexpected core import'); }); await core.evaluate();
   const module = new vm.SourceTextModule(sources[kind === 'ticket' ? 1 : kind === 'lineup' ? 2 : 3], { context });
   await module.link(() => core); await module.evaluate();
-  return { ticket, cta, stub, foil, images, observers, bands, intro,
+  return { ticket, cta, stub, foil, images, observers, bands, intro, film,
     pending: () => frames.size,
     intersect(index, visible, target = section) { observers[index].callback([{ target, isIntersecting: visible, intersectionRatio: visible ? 1 : 0 }]); },
+    scroll(value) { context.scrollY = value; windowEvents.get('scroll')?.forEach(callback => callback()); },
     countdown(value) { strong.textContent = value; mutation(); },
     frame(count = 1) { for (let i = 0; i < count; i++) { now += 16; const batch = [...frames.values()]; frames.clear(); batch.forEach(callback => callback(now)); } },
     timers(ms) { now += ms; const due = [...timers].filter(([, timer]) => timer.at <= now); for (const [id, timer] of due) { timers.delete(id); timer.callback(); } },
     change(text, matches) { query(text).change(matches); }
   };
 }
+
+test('desktop lineup sleeps at rest, wakes once for scrolling and stops when offscreen', async () => {
+  const r = await runtime('lineup', { mobile: false });
+  r.intersect(1, true);
+  r.frame(600);
+  assert.equal(r.pending(), 0, 'settled film must not keep a requestAnimationFrame callback alive');
+  const idleWrites = r.film.writes();
+  r.frame(120);
+  assert.equal(r.film.writes(), idleWrites);
+  r.scroll(4000); r.scroll(4050);
+  assert.equal(r.pending(), 1, 'scroll bursts share one animation loop');
+  r.frame();
+  assert.ok(r.film.writes() > idleWrites);
+  r.frame(600);
+  assert.equal(r.pending(), 0);
+  r.intersect(1, false);
+  r.scroll(5000); r.frame(2);
+  assert.equal(r.pending(), 0, 'scrolling outside the lineup must not wake it');
+  assert.ok(r.bands.every(band => !band.classList.contains('is-near')));
+  r.intersect(1, true); r.frame(2);
+  assert.ok(r.bands.some(band => band.classList.contains('is-near')), 'returning at the same pan must restore nearby layers');
+  assert.equal(r.pending(), 0);
+});
+
+test('desktop pan reaches within five percent of its destination in about 200ms', async () => {
+  const r = await runtime('lineup', { mobile: false });
+  r.intersect(1, true); r.frame(600);
+  r.scroll(4000); r.frame(12);
+  const position = Math.abs(parseFloat(r.film.style.transform.match(/translate3d\(([-\d.]+)px/)[1]));
+  r.frame(600);
+  const settled = Math.abs(parseFloat(r.film.style.transform.match(/translate3d\(([-\d.]+)px/)[1]));
+  assert.ok(settled > 0);
+  assert.ok((settled - position) / settled < .05, 'the film must not visibly trail a stopped scroll');
+});
+
+test('only nearby band frames keep their decorative effects active on desktop and mobile', async () => {
+  const film = await runtime('lineup', { mobile: false });
+  film.intersect(1, true); film.frame(2);
+  assert.equal(film.bands[0].classList.contains('is-near'), true);
+  assert.ok(film.bands.slice(1).every(band => !band.classList.contains('is-near')));
+  film.scroll(4000); film.frame(600);
+  assert.equal(film.bands[1].classList.contains('is-near'), true);
+  assert.ok(film.bands.slice(2).every(band => !band.classList.contains('is-near')));
+
+  const stack = await runtime('lineup');
+  stack.intersect(1, true);
+  assert.ok(stack.bands.every(band => !band.classList.contains('is-near')));
+  stack.intersect(4, true, stack.bands[3]);
+  assert.equal(stack.bands[3].classList.contains('is-near'), true);
+  stack.intersect(4, false, stack.bands[3]);
+  assert.equal(stack.bands[3].classList.contains('is-near'), false);
+  assert.equal(stack.pending(), 0, 'card visibility must not create a mobile animation loop');
+});
 
 test('mobile ticket stops all frame work after entrance and wakes for CTA, tap and returning stub', async () => {
   const r = await runtime('ticket');

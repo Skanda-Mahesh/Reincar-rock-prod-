@@ -39,6 +39,8 @@
   padding: 40px 7% 44px;
   overflow: clip;
   border: 1px solid var(--line);
+  contain: layout paint;
+  isolation: isolate;
   background:
     radial-gradient(110% 60% at 0 0, rgb(var(--brand-wine-rgb) / 0.34), transparent 62%),
     radial-gradient(80% 50% at 100% 100%, rgb(var(--brand-clay-rgb) / 0.07), transparent 70%),
@@ -182,9 +184,9 @@
 :root[data-motion="full"] #lineup.is-stack .lineup-band:not(.is-in) .lineup-logo { opacity: 0; }
 :root[data-motion="full"] #lineup.is-stack .lineup-band.is-in .lineup-logo { animation: lineupStamp .8s var(--ease-spring) .18s both; }
 :root[data-motion="full"] #lineup.is-stack .lineup-band.is-in .band-number-latin::after { animation: lineupIgnite 1.9s ease-out .1s both; }
-:root[data-motion="full"] #lineup.is-stack .lineup-band .lineup-print { transition: clip-path 1s var(--ease-out) .28s, rotate .7s var(--ease-spring), translate .7s var(--ease-spring); }
-:root[data-motion="full"] #lineup.is-stack .lineup-band:not(.is-in) .lineup-print { clip-path: inset(0 100% 0 0); }
-:root[data-motion="full"] #lineup.is-stack .lineup-band.is-in .lineup-print { clip-path: inset(-40px -40px -60px -40px); }
+/* Keep the torn paper static; animate only the photo's opacity and position. */
+:root[data-motion="full"] #lineup.is-stack .lineup-band .lineup-print { transition: opacity .55s ease .1s, translate .65s var(--ease-out) .1s, rotate .7s var(--ease-spring); }
+:root[data-motion="full"] #lineup.is-stack .lineup-band:not(.is-in) .lineup-print { opacity: 0; translate: 0 16px; }
 :root[data-motion="full"] #lineup.is-stack .lineup-band.is-in .print-burn { transform: translate3d(100%, 0, 0); transition: transform 1.7s cubic-bezier(.45, .05, .3, 1) .5s; }
 :root[data-motion="full"] #lineup.is-stack .lineup-band .band-caption { transition: opacity .7s ease .55s, translate .9s var(--ease-out) .55s; }
 :root[data-motion="full"] #lineup.is-stack .lineup-band:not(.is-in) .band-caption { opacity: 0; translate: 0 14px; }
@@ -197,6 +199,7 @@
 :root[data-motion="full"] #lineup .band-ring { animation: lineupSpin 90s linear infinite; }
 :root[data-motion="full"] #lineup .band-smoke { animation: lineupSmoke 11s ease-in-out infinite alternate; }
 #lineup:not(.is-visible) .band-ring, #lineup:not(.is-visible) .band-smoke, #lineup:not(.is-visible) .lineup-cue i::after { animation-play-state: paused; }
+#lineup .lineup-band:not(.is-near) :is(.band-ring, .band-smoke) { animation-play-state: paused; }
 
 /* ==========================================================================
    Film strip (desktop)
@@ -222,9 +225,9 @@
   display: flex;
   width: max-content;
   height: 100%;
-  will-change: transform;
   backface-visibility: hidden;
 }
+#lineup.is-film.is-visible .lineup-film { will-change: transform; }
 /* Sprocket rows run along the whole strip and travel with it. */
 #lineup.is-film .lineup-film::before,
 #lineup.is-film .lineup-film::after {
@@ -256,7 +259,8 @@
 #lineup.is-film .lineup-kicker { font-size: .8125rem; }
 #lineup.is-film .lineup-title { font-size: min(31cqh, 15.5cqw); line-height: .86; }
 #lineup.is-film .lineup-note { max-width: 40ch; font-size: .8125rem; }
-#lineup.is-film .lineup-char { right: -2cqw; top: auto; bottom: 4cqh; font-size: min(74cqh, 44cqw); line-height: .9; -webkit-text-stroke: 1.5px rgb(var(--brand-clay-rgb) / 0.3); will-change: transform; }
+#lineup.is-film .lineup-char { right: -2cqw; top: auto; bottom: 4cqh; font-size: min(74cqh, 44cqw); line-height: .9; -webkit-text-stroke: 1.5px rgb(var(--brand-clay-rgb) / 0.3); }
+#lineup.is-film.is-visible .lineup-char { will-change: transform; }
 #lineup.is-film .lineup-cue { position: absolute; left: 7cqw; bottom: calc(var(--safe-bottom) - 40px); z-index: 1; display: flex; align-items: center; gap: 16px; font-size: .6875rem; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
 #lineup.is-film .lineup-cue i { position: relative; width: 74px; height: 1px; background: var(--line); overflow: hidden; }
 #lineup.is-film .lineup-cue i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 26px; background: linear-gradient(90deg, transparent, var(--ember)); animation: lineupCue 1.8s var(--ease-out) infinite; }
@@ -283,15 +287,14 @@
 #lineup.is-film .band-mark { display: block; top: var(--safe-top); right: 3%; font-size: 34px; }
 #lineup.is-film .lineup-band > .band-seal { --s: min(88cqh, 56cqw); width: var(--s); right: auto; left: calc(50% - var(--s) / 2); top: calc(48% - var(--s) / 2); }
 #lineup.is-film .lineup-band--e-swara > .band-seal { left: -7%; top: auto; bottom: -16%; }
-#lineup.is-film .band-number { z-index: 1; top: var(--safe-top); left: 5%; font-size: var(--num); will-change: transform; }
-#lineup.is-film .band-layer--logo,
-#lineup.is-film .band-layer--print,
-#lineup.is-film .band-layer--ring { will-change: transform; }
+#lineup.is-film .band-number { z-index: 1; top: var(--safe-top); left: 5%; font-size: var(--num); }
+/* Promote only nearby frames instead of retaining every band's layers on the GPU. */
+#lineup.is-film .lineup-band.is-near :is(.band-number, .band-layer--logo, .band-layer--print, .band-layer--ring, .print-burn) { will-change: transform; }
 #lineup.is-film .band-layer--logo { z-index: 3; }
 #lineup.is-film .band-layer--print { z-index: 2; width: max-content; }
 #lineup.is-film .lineup-print { width: auto; max-width: none; }
 #lineup.is-film .print-photo { width: calc(var(--ph) * var(--ar)); height: var(--ph); aspect-ratio: auto; }
-#lineup.is-film .print-burn { display: block; will-change: transform; }
+#lineup.is-film .print-burn { display: block; }
 #lineup.is-film .band-caption { z-index: 4; left: 5%; bottom: var(--safe-bottom); gap: 8px 18px; }
 #lineup.is-film .band-name { font-size: clamp(1.6rem, 4.4cqh, 2.6rem); }
 
