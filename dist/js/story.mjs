@@ -329,7 +329,7 @@ function initFestival() {
   }, { threshold: 0.35 });
   stamper.observe(title);
 
-  // The four seals beside the ticket stamp onto the paper one after another once they're in view,
+  // The three seals beside the ticket stamp onto the paper one after another once they're in view,
   // each landing with a small thud of the sheet (css/story.css: .seals-armed / .is-stamped).
   const seals = $$('.gig-seal', section);
   const sealRow = $('.gig-seals', section);

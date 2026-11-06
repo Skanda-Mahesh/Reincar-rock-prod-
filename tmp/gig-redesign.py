@@ -5,31 +5,31 @@ p=root/'src/config.mjs'; s=p.read_text(encoding='utf-8'); start=s.index('  copy:
 s=s[:start]+'''  copy: {
     heroLines: ['Live at', 'The Humming Tree'],
     subline: '15 November 2026. Indiranagar, Bengaluru.',
-    sound: 'Four bands. One night. 15 November at The Humming Tree, Indiranagar. Indian classical roots, played through real amps by bands writing their own songs.',
+    sound: 'Three bands. One night. 15 November at The Humming Tree, Indiranagar. Indian classical roots, played through real amps by bands writing their own songs.',
     venue: 'The festival takes place at The Humming Tree in Indiranagar.',
     footer: '15 November 2026. Bengaluru.',
     seoTitle: 'REINCARROCK 2026 | Hindustani rock at The Humming Tree, Bengaluru',
-    seoDescription: 'Four bands playing Hindustani rock at The Humming Tree, Indiranagar, Bengaluru on 15 November 2026.',
+    seoDescription: 'Three bands playing Hindustani rock at The Humming Tree, Indiranagar, Bengaluru on 15 November 2026.',
     shareLine: 'REINCARROCK | 15 November 2026 | The Humming Tree',
   },
 ''' + s[end:]
 s=s.replace('TODAY’S THE DAY.','REINCARROCK IS TODAY.').replace('THE SOUND IS HERE.','REINCARROCK HAS STARTED.').replace('UNTIL THE NEXT CHAPTER.','THE EVENT DATE HAS PASSED.'); p.write_text(s,encoding='utf-8')
 p=root/'src/components.mjs'; s=p.read_text(encoding='utf-8')
 s=s.replace('<span>Independent</span><span class="tiny-star" aria-hidden="true">✦</span><span>Original</span><span class="tiny-star" aria-hidden="true">✦</span><span>Bengaluru</span>','<span>Indian rock festival / Bengaluru</span>')
-s=s.replace('Why Reincarrock','Festival details').replace('<span>Four bands. One room.</span><span>Edition one. First life.</span>','<span>4 bands</span><span>2026 / First edition</span>').replace('The wait is part of it.','15 November 2026')
+s=s.replace('Why Reincarrock','Festival details').replace('<span>Three bands. One room.</span><span>Edition one. First life.</span>','<span>3 bands</span><span>2026 / First edition</span>').replace('The wait is part of it.','15 November 2026')
 start=s.index('export function festival('); end=s.index('export function lineup(',start)
 s=s[:start]+'''export function festival(event, bands) {
   const announced = bands.filter(band => band.revealed).length;
-  return `<section id="festival" class="gig-notice" aria-labelledby="gig-title"><div class="gig-paper"><h2 id="gig-title" class="gig-title"><span class="sr-only">Hindustani rock. Loud.</span><span class="gig-hindustani" aria-hidden="true">Hindustani</span><span class="gig-rock" aria-hidden="true">Rock.</span><span class="gig-loud" aria-hidden="true">Loud.</span><span class="gig-hindi" lang="hi" aria-hidden="true">रॉक</span></h2><div class="gig-bottom"><p class="gig-copy">${escape(event.copy.sound)}</p><aside class="gig-ticket" aria-label="Festival facts and tickets"><dl><div><dt>Date</dt><dd><time datetime="${event.date}">${event.dateLabel}</time></dd></div><div><dt>Venue</dt><dd>The Humming Tree<br><span>Indiranagar, Bengaluru</span></dd></div><div><dt>Lineup</dt><dd>4 headliners <span>(${announced ? `${announced} announced` : 'announced soon'})</span></dd></div></dl>${ticketAction(event, 'gig-ticket-button')}<p class="gig-ticket-credit">Skillbox / opens in a new tab</p></aside></div><div class="gig-reveal"><span>Lineup reveal</span><a href="#lineup">${announced ? 'View the announced bands' : 'Band announcements will appear here'}</a></div><span class="gig-edge-code" aria-hidden="true">REINCARROCK / 15.11.26</span></div></section>`;
+  return `<section id="festival" class="gig-notice" aria-labelledby="gig-title"><div class="gig-paper"><h2 id="gig-title" class="gig-title"><span class="sr-only">Hindustani rock. Loud.</span><span class="gig-hindustani" aria-hidden="true">Hindustani</span><span class="gig-rock" aria-hidden="true">Rock.</span><span class="gig-loud" aria-hidden="true">Loud.</span><span class="gig-hindi" lang="hi" aria-hidden="true">रॉक</span></h2><div class="gig-bottom"><p class="gig-copy">${escape(event.copy.sound)}</p><aside class="gig-ticket" aria-label="Festival facts and tickets"><dl><div><dt>Date</dt><dd><time datetime="${event.date}">${event.dateLabel}</time></dd></div><div><dt>Venue</dt><dd>The Humming Tree<br><span>Indiranagar, Bengaluru</span></dd></div><div><dt>Lineup</dt><dd>3 headliners <span>(${announced ? `${announced} announced` : 'announced soon'})</span></dd></div></dl>${ticketAction(event, 'gig-ticket-button')}<p class="gig-ticket-credit">Skillbox / opens in a new tab</p></aside></div><div class="gig-reveal"><span>Lineup reveal</span><a href="#lineup">${announced ? 'View the announced bands' : 'Band announcements will appear here'}</a></div><span class="gig-edge-code" aria-hidden="true">REINCARROCK / 15.11.26</span></div></section>`;
 }
 ''' + s[end:]
 start=s.index('export function sound('); end=s.index('export function venue(',start);s=s[:start]+s[end:]
-s=s.replace('<p class="eyebrow section-label">02 / The lineup</p><h2 id="lineup-title">Four bands.<br><em>Four rebirths.</em></h2>','<h2 id="lineup-title">Lineup</h2>')
-s=s.replace('The lineup is still in the womb.','4 headliners. Announced soon.').replace('The lineup is unfolding.','More bands to be announced.').replace('One room. Four lives. All of it loud.','15 November 2026 / Bengaluru')
+s=s.replace('<p class="eyebrow section-label">02 / The lineup</p><h2 id="lineup-title">Three bands.<br><em>Three rebirths.</em></h2>','<h2 id="lineup-title">Lineup</h2>')
+s=s.replace('The lineup is still in the womb.','3 headliners. Announced soon.').replace('The lineup is unfolding.','More bands to be announced.').replace('One room. Three lives. All of it loud.','15 November 2026 / Bengaluru')
 s=s.replace('See you<br><em>in the room.</em>','Tickets').replace('Good<br><em>to know.</em>','Questions')
 s=s.replace('Indian rock with classical roots — independent bands playing their own songs, live. If you like your riffs with a little raga in them, you’re in the right place.','Hindustani rock. The bands write their own songs and play live.')
 s=s.replace('Because the sounds we grew up with never really left. They just needed a new body. This is it.','The name combines reincarnation and rock.')
-s=s.replace('You can. But we built the night to be heard start to finish, and we think you’ll stay.','Four bands are scheduled for the night. Check the Skillbox listing for entry conditions.')
+s=s.replace('You can. But we built the night to be heard start to finish, and we think you’ll stay.','Three bands are scheduled for the night. Check the Skillbox listing for entry conditions.')
 s=s.replace('Edition one. Not the last life.','REINCARROCK 2026'); p.write_text(s,encoding='utf-8')
 p=root/'scripts/build.mjs'; s=p.read_text(encoding='utf-8').replace('lineup, sound, venue','lineup, venue').replace('${festival(event, assets)}${sound(event)}','${festival(event, bands)}').replace('REINCARROCK — Every sound gets a second life.','REINCARROCK. Hindustani rock. 15 November 2026.').replace('REINCARROCK — 15 November 2026','REINCARROCK | 15 November 2026').replace('berkshire-swash-latin-400.woff2','anton-latin.woff2').replace('dm-sans-latin-variable-400-700.woff2','space-mono-latin.woff2').replace("font-family='Georgia'","font-family='Arial'"); p.write_text(s,encoding='utf-8')
 p=root/'src/countdown.mjs'; s=p.read_text(encoding='utf-8').replace('TO REBIRTH','TO GO'); p.write_text(s,encoding='utf-8')

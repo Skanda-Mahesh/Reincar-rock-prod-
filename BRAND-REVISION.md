@@ -32,7 +32,7 @@ Hero, header and footer logos, and photographs, retain their supplied colours. T
 subtle clay-colour SVG filter and screen blend so its opaque background does not
 form a rectangle. Its original bitmap is unchanged. The ticket section's
 zigzag separators have been replaced with straight, subdued clay rules.
-The four artist background stamps use the approved clay colour at 18% opacity
+The three artist background stamps use the approved clay colour at 18% opacity
 with normal blending, producing a visible but subdued brown against charcoal.
 The final ticket section also reuses the sun and bull stamp as very faint, static
 clay-coloured background layers behind the content, with mobile positioning.
@@ -94,7 +94,7 @@ when it leaves the screen; the desktop entrance is unchanged.
 
 ## Lossless performance changes
 
-The four band logos have same-dimension, lossless WebP sources with original PNG
+The three band logos have same-dimension, lossless WebP sources with original PNG
 fallbacks. Pillow verified every decoded RGBA byte against each original:
 614,640 bytes becomes 267,664 bytes per complete set of logo downloads, a 56.5%
 reduction. Original images and Photoshop files remain intact. No photograph was

@@ -61,8 +61,6 @@ h2,.hero h1,.wordmark,.footer-wordmark{letter-spacing:0;font-variant-ligatures:n
 #lineup .lineup-band .band-mark{justify-self:end;color:var(--red);font-size:38px}
 #lineup .lineup-identity{min-width:0}
 #lineup .lineup-logo{width:100%;max-width:min(var(--logo-width,300px),var(--native-width));height:auto;margin:0;object-fit:contain}
-#lineup .lineup-band--e-swara{--logo-width:420px;min-height:230px}
-#lineup .lineup-band--e-swara .band-mark{grid-column:4}
 #lineup .lineup-band--param{--logo-width:260px;--print-angle:-2deg;--print-offset:8px}
 #lineup .lineup-band--param .lineup-logo{mix-blend-mode:screen}
 #lineup .lineup-band--tarana{--logo-width:360px;--print-angle:1.5deg;--print-offset:-6px}
@@ -73,5 +71,5 @@ h2,.hero h1,.wordmark,.footer-wordmark{letter-spacing:0;font-variant-ligatures:n
 #lineup .lineup-print:after{content:"";position:absolute;z-index:2;top:-12px;left:9px;width:75px;height:26px;background:#e5dab5b8;transform:rotate(-14deg);clip-path:polygon(2% 8%,97% 0,100% 92%,0 100%);pointer-events:none}
 #lineup .lineup-band--tarana .lineup-print:after{left:auto;right:9px;transform:rotate(13deg)}
 @media(hover:hover) and (pointer:fine){#lineup .lineup-print:hover img{filter:grayscale(0) contrast(1)}}
-@media(max-width:700px){#lineup .lineup-band{grid-template-columns:32px minmax(0,1fr) 24px;gap:22px 18px;padding:42px 0;min-height:170px}#lineup .lineup-band .band-number{font-size:1.85rem}#lineup .lineup-band .band-mark{font-size:28px;grid-column:3;grid-row:1}#lineup .lineup-band--e-swara .band-mark{grid-column:3}#lineup .lineup-band--param{--logo-width:230px}#lineup .lineup-band--kutcheri{--logo-width:240px}#lineup .lineup-print{grid-column:1/-1;grid-row:2;max-width:88%;margin:15px 0 12px}#lineup .lineup-print img{max-height:420px}#lineup .lineup-logo{max-height:190px;width:auto;max-width:min(100%,var(--logo-width),var(--native-width))}}
+@media(max-width:700px){#lineup .lineup-band{grid-template-columns:32px minmax(0,1fr) 24px;gap:22px 18px;padding:42px 0;min-height:170px}#lineup .lineup-band .band-number{font-size:1.85rem}#lineup .lineup-band .band-mark{font-size:28px;grid-column:3;grid-row:1}#lineup .lineup-band--param{--logo-width:230px}#lineup .lineup-band--kutcheri{--logo-width:240px}#lineup .lineup-print{grid-column:1/-1;grid-row:2;max-width:88%;margin:15px 0 12px}#lineup .lineup-print img{max-height:420px}#lineup .lineup-logo{max-height:190px;width:auto;max-width:min(100%,var(--logo-width),var(--native-width))}}
 @media(prefers-reduced-motion:reduce){#lineup .lineup-print img{transition:none}}

@@ -9,7 +9,7 @@ Design and build a responsive, production-quality landing page for REINCARROCK, 
 - Venue: The Humming Tree, Indiranagar, Bengaluru, India.
 - Backing studio: Catalyst Studio.
 - Ticketing partner: Skillbox.
-- Four performing bands; their identities remain secret on the initial public site.
+- Three performing bands; their identities remain secret on the initial public site.
 - The poster reads “Produced by Surgeculture.” Preserve this as the supplied poster credit, distinct from Catalyst Studio’s backing role. Keep credits editable and flag final credit wording for organizer review.
 - Doors, show time, prices, age restrictions, ticket URL, and official Google Maps URL have not been supplied. Never invent them.
 - The venue adress is: 763, 100 Feet Road, HAL II Stage, Indiranagar, Bengaluru, Karnataka 560008, India.
@@ -57,7 +57,6 @@ Known assets:
 - `Black Horiz.png`: Gigman Live logo. Its role is unconfirmed; leave it out of public credits until clarified.
 
 Private lineup assets, for a future authorized reveal only:
-- `Eswara.PNG`: supplied Eeshwara logo. Confirm preferred public spelling before reveal.
 - `Tarana Logo.PNG`: Tarana logo.
 - `Copy of Tarana-portfolio-26-201.jpg` and `Copy of Tarana-portfolio-26-72.jpg`: Tarana band photos.
 - `Kutcheri Logo Black@3x.png` and `Kutcheri Logo White@3x.png`: supplied logos for the band referred to as Kacheri in the organizer’s notes. Confirm preferred public spelling before reveal.
@@ -109,14 +108,13 @@ Keep the writing concise and human. Avoid generic event-marketing clichés.
 
 ### Lineup: secret until authorized
 
-Heading: FOUR BANDS. ONE NIGHT.
+Heading: THREE BANDS. ONE NIGHT.
 Supporting line: THE LINEUP IS UNDER WRAPS.
 
-Show four equally weighted positions:
+Show three equally weighted positions:
 01 — TO BE ANNOUNCED
 02 — TO BE ANNOUNCED
 03 — TO BE ANNOUNCED
-04 — TO BE ANNOUNCED
 
 Use typographic poster panels or editorial rows, not fake artist silhouettes, blurred recognizable photographs, or clues. Do not hint that one act is more famous or performs rarely. Numbering must not imply a running order.
 
@@ -132,7 +130,7 @@ DRIVEN BY ORIGINAL MUSIC.
 
 Support it with a short sentence about Indian/Hindustani rock, independent artists, and live musicianship. The festival is predominantly focused on originals; do not make an absolute “no covers” promise without confirmation.
 
-Fold the experience into this section: live music, original songs, four bands, one night. Do not add unsupported claims about vendors, merchandise, multiple stages, activities, or amenities.
+Fold the experience into this section: live music, original songs, three bands, one night. Do not add unsupported claims about vendors, merchandise, multiple stages, activities, or amenities.
 
 ### Venue and event details
 
@@ -161,7 +159,7 @@ Do not gate ticket access behind a registration form by default. An optional upd
 Use an accessible accordion with these initial answers:
 - When is REINCARROCK? 15 November 2026.
 - Where is it happening? The Humming Tree, Indiranagar, Bengaluru.
-- Who is playing? Four bands. The lineup will be announced.
+- Who is playing? Three bands. The lineup will be announced.
 - When will the lineup be announced? To be announced.
 - Where can I get tickets? Through Skillbox; the official link will be added here when available.
 - What time does the event start? To be announced.

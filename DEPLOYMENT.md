@@ -100,10 +100,9 @@ outside the public assets.
 
 ## Deployment package
 
-The fresh release ZIP in `release/` contains only the current public `dist/`
-files for static hosting. For the configured Cloudflare Worker, use the repository
-and commands above. Use the release checksum manifest to verify the archive's
-files. The older root `.tar.gz` archives predate these revisions.
+`reincarock-site.tar.gz` contains the current public `dist/` files, including
+the three-band lineup, for static hosting. For the configured Cloudflare Worker,
+use the repository and commands above.
 
 `Assets/`, Photoshop originals, `private/`, `tmp/`, development dependencies,
 audit scripts and the local phone preview wrapper are outside `dist/` and are

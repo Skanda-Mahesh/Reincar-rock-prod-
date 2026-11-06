@@ -157,14 +157,13 @@
   #festival .gig-ticket{width:90%;max-width:450px}
 }
 
-/* the four seals (PSD art, assets/seals) printed like ink stamps on the paper, two either side of the ticket */
+/* three seals printed like ink stamps beside the ticket */
 #festival .gig-bottom{position:relative}
 .gig-seals{position:absolute;inset:0;pointer-events:none}
 .gig-seal{position:absolute;width:clamp(100px,11vw,170px);aspect-ratio:1;background:var(--black);opacity:.9;mix-blend-mode:multiply;-webkit-mask:var(--seal) center/contain no-repeat;mask:var(--seal) center/contain no-repeat}
 .gig-seal--bull{--seal:url(../assets/seals/seal-bull.webp);left:3%;top:-6px;rotate:-7deg}
 .gig-seal--yogi{--seal:url(../assets/seals/seal-yogi.webp);left:13%;top:46%;rotate:5deg}
-.gig-seal--tigers{--seal:url(../assets/seals/seal-tigers.webp);right:13%;top:-24px;rotate:6deg}
-.gig-seal--buffalo{--seal:url(../assets/seals/seal-buffalo.webp);right:3%;top:40%;rotate:-4deg}
+.gig-seal--tigers{--seal:url(../assets/seals/seal-tigers.webp);right:9%;top:21%;rotate:6deg}
 /* stamped in by js/story.mjs (motion allowed only): each seal drops onto the paper, lands, and its ink settles from soft to crisp */
 .gig-notice.seals-armed .gig-seal{opacity:0}
 .gig-notice.seals-armed .gig-seal.is-stamped{opacity:.9;animation:story-seal .62s both}
@@ -183,7 +182,7 @@
   45%{opacity:1;transform:scale(.96) rotate(-.6deg);animation-timing-function:cubic-bezier(.2,.7,.3,1)}
   100%{opacity:.9;transform:none}
 }
-/* once the headline stacks, there's no room beside the ticket: a row of four underneath */
+/* once the headline stacks, there's no room beside the ticket: a row of three underneath */
 @media(max-width:1180px){
   #festival .gig-bottom{flex-wrap:wrap}
   .gig-seals{position:static;width:100%;display:flex;justify-content:center;gap:5%;margin-top:34px}

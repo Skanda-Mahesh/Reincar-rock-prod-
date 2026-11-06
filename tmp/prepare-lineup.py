@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 root=Path.cwd(); dest=root/'site/src/media/bands'; dest.mkdir(exist_ok=True)
 rows=[]
-for slug,name,logo,photo in [('e-swara','E-Swara','Eswara.PNG',None),('param','Param','Param.jpeg','1000231597.png'),('tarana','Tarana','Tarana Logo.PNG','Tarana.jpg'),('kutcheri','Kutcheri','Kutcheri Logo White@3x (2).png','Kutcheri - 1.png')]:
+for slug,name,logo,photo in [('param','Param','Param.jpeg','1000231597.png'),('tarana','Tarana','Tarana Logo.PNG','Tarana.jpg'),('kutcheri','Kutcheri','Kutcheri Logo White@3x (2).png','Kutcheri - 1.png')]:
  im=Image.open(root/'Assets'/logo)
  if im.mode=='RGBA': box=im.getchannel('A').getbbox()
  else: box=im.convert('L').point(lambda x:255 if x>24 else 0).getbbox()

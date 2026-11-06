@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Lineup: "The Four".
+   Lineup: "The Three".
    Base rules = a stack of cinematic band cards (no JS, touch, < 1024px, reduced motion).
    #lineup.is-stack adds scroll reveals; #lineup.is-film (set by js/lineup.mjs on wide,
    fine-pointer screens with motion allowed) turns the section into a pinned horizontal
@@ -68,7 +68,6 @@
 
 #lineup .band-layer--logo { grid-area: logo; width: 100%; }
 #lineup .lineup-logo { display: block; width: 100%; max-width: var(--logo-max, 320px); height: auto; margin: 0; }
-#lineup .lineup-band--e-swara { --logo-max: 520px; }
 #lineup .lineup-band--param { --logo-max: 440px; --tilt: -2deg; --ar: .6664; --print-max: 360px; --duo-filter: grayscale(1) contrast(1.06) brightness(1.55); }
 #lineup .lineup-band--tarana { --logo-max: 300px; --tilt: 1.4deg; --ar: 1.5; --print-max: 600px; }
 #lineup .lineup-band--kutcheri { --logo-max: 270px; --tilt: -1.4deg; --ar: 1; --print-max: 460px; }
@@ -83,21 +82,7 @@
 #lineup .lineup-band--kutcheri { --seal: url(../assets/seals/seal-bull.webp); }
 #lineup .lineup-band--tarana { --seal: url(../assets/seals/seal-yogi.webp); }
 #lineup .lineup-band--param { --seal: url(../assets/seals/seal-tigers.webp); }
-#lineup .lineup-band--e-swara { --seal: url(../assets/seals/seal-buffalo.webp); }
 #lineup .band-mark { position: absolute; right: 6%; top: 40px; z-index: 2; color: var(--red); font-size: 30px; line-height: 1; }
-
-/* E-Swara has no photo: its logo sits in a ring of the seven swaras, wrapped in smoke. */
-#lineup .band-layer--ring { grid-area: logo; justify-self: center; position: relative; z-index: 0; width: min(100%, 440px); aspect-ratio: 1; pointer-events: none; }
-#lineup .lineup-band--e-swara .band-layer--logo { justify-self: center; z-index: 1; }
-#lineup .lineup-band--e-swara .lineup-logo { margin-inline: auto; }
-#lineup .band-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-#lineup .band-ring circle { fill: none; stroke: rgb(var(--brand-clay-rgb) / 0.22); stroke-width: 1; }
-#lineup .band-ring circle + circle { stroke-dasharray: 2 7; stroke: rgb(var(--brand-clay-rgb) / 0.35); }
-#lineup .band-ring text { font-family: var(--sans); font-size: 18px; letter-spacing: .04em; fill: var(--ochre); fill-opacity: .72; }
-#lineup .band-smoke { position: absolute; inset: -18%; border-radius: 50%; background:
-  radial-gradient(38% 34% at 42% 55%, rgb(var(--brand-clay-rgb) / 0.26), transparent 70%),
-  radial-gradient(42% 30% at 62% 40%, rgb(var(--brand-red-rgb) / 0.34), transparent 72%),
-  radial-gradient(50% 46% at 50% 50%, rgb(var(--brand-wine-rgb) / 0.35), transparent 75%); }
 
 /* ---------- Photo prints: torn paper, tape, ink-and-ember duotone ---------- */
 #lineup .band-layer--print { grid-area: print; width: 100%; }
@@ -146,7 +131,6 @@
   #lineup .band-list { gap: 26px; }
   #lineup .lineup-band { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-areas: "num print" "logo print" "cap print"; column-gap: 6%; row-gap: 26px; padding: 56px 5% 58px; }
   #lineup .lineup-band--tarana { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); grid-template-areas: "print num" "print logo" "print cap"; }
-  #lineup .lineup-band--e-swara { grid-template-columns: minmax(0, 1fr); grid-template-areas: "num" "logo" "cap"; }
   #lineup .band-layer--print { justify-self: center; }
   #lineup .band-number { font-size: clamp(6rem, 15vw, 10rem); }
   #lineup .band-mark { top: 52px; right: 4%; }
@@ -190,16 +174,11 @@
 :root[data-motion="full"] #lineup.is-stack .lineup-band.is-in .print-burn { transform: translate3d(100%, 0, 0); transition: transform 1.7s cubic-bezier(.45, .05, .3, 1) .5s; }
 :root[data-motion="full"] #lineup.is-stack .lineup-band .band-caption { transition: opacity .7s ease .55s, translate .9s var(--ease-out) .55s; }
 :root[data-motion="full"] #lineup.is-stack .lineup-band:not(.is-in) .band-caption { opacity: 0; translate: 0 14px; }
-:root[data-motion="full"] #lineup.is-stack .lineup-band .band-layer--ring { transition: opacity 1.4s ease, scale 1.6s var(--ease-out); }
-:root[data-motion="full"] #lineup.is-stack .lineup-band:not(.is-in) .band-layer--ring { opacity: 0; scale: .82; }
 :root[data-motion="full"] #lineup.is-stack .lineup-band:not(.is-in) .band-mark { opacity: 0; rotate: -120deg; scale: .4; }
 :root[data-motion="full"] #lineup.is-stack .lineup-band.is-in .band-mark { transition: opacity .6s ease .6s, rotate .9s var(--ease-spring) .6s, scale .9s var(--ease-spring) .6s; }
 
 /* Slow ambient motion (ring, smoke) only while the section is on screen. */
-:root[data-motion="full"] #lineup .band-ring { animation: lineupSpin 90s linear infinite; }
-:root[data-motion="full"] #lineup .band-smoke { animation: lineupSmoke 11s ease-in-out infinite alternate; }
-#lineup:not(.is-visible) .band-ring, #lineup:not(.is-visible) .band-smoke, #lineup:not(.is-visible) .lineup-cue i::after { animation-play-state: paused; }
-#lineup .lineup-band:not(.is-near) :is(.band-ring, .band-smoke) { animation-play-state: paused; }
+#lineup:not(.is-visible) .lineup-cue i::after { animation-play-state: paused; }
 
 /* ==========================================================================
    Film strip (desktop)
@@ -286,10 +265,9 @@
 #lineup.is-film .band-edge { display: block; top: 31px; left: 2.2%; z-index: 4; font-size: .625rem; letter-spacing: .24em; color: rgb(var(--brand-clay-rgb) / 0.55); white-space: nowrap; }
 #lineup.is-film .band-mark { display: block; top: var(--safe-top); right: 3%; font-size: 34px; }
 #lineup.is-film .lineup-band > .band-seal { --s: min(88cqh, 56cqw); width: var(--s); right: auto; left: calc(50% - var(--s) / 2); top: calc(48% - var(--s) / 2); }
-#lineup.is-film .lineup-band--e-swara > .band-seal { left: -7%; top: auto; bottom: -16%; }
 #lineup.is-film .band-number { z-index: 1; top: var(--safe-top); left: 5%; font-size: var(--num); }
 /* Promote only nearby frames instead of retaining every band's layers on the GPU. */
-#lineup.is-film .lineup-band.is-near :is(.band-number, .band-layer--logo, .band-layer--print, .band-layer--ring, .print-burn) { will-change: transform; }
+#lineup.is-film .lineup-band.is-near :is(.band-number, .band-layer--logo, .band-layer--print, .print-burn) { will-change: transform; }
 #lineup.is-film .band-layer--logo { z-index: 3; }
 #lineup.is-film .band-layer--print { z-index: 2; width: max-content; }
 #lineup.is-film .lineup-print { width: auto; max-width: none; }
@@ -298,20 +276,13 @@
 #lineup.is-film .band-caption { z-index: 4; left: 5%; bottom: var(--safe-bottom); gap: 8px 18px; }
 #lineup.is-film .band-name { font-size: clamp(1.6rem, 4.4cqh, 2.6rem); }
 
-/* 01: E-Swara, built around its logo */
-#lineup.is-film .lineup-band--e-swara { --ring: min(80cqh, 58cqw); --lw: min(60cqw, 100cqh); }
-#lineup.is-film .lineup-band--e-swara .band-layer--ring { z-index: 1; left: calc(50% - var(--ring) / 2); top: calc(47% - var(--ring) / 2); width: var(--ring); height: var(--ring); }
-#lineup.is-film .lineup-band--e-swara .band-layer--logo { left: calc(50% - var(--lw) / 2); top: calc(47% - var(--lw) * .27); width: var(--lw); }
-#lineup.is-film .lineup-band--e-swara .lineup-logo { max-width: none; }
-#lineup.is-film .band-ring text { font-size: 17px; }
-
-/* 02: Param, portrait print right */
+/* 03: Param, portrait print right */
 #lineup.is-film .lineup-band--param { --ph: min(68cqh, 44cqw); }
 #lineup.is-film .lineup-band--param .band-layer--print { right: 10%; top: calc(47% - var(--ph) / 2); }
 #lineup.is-film .lineup-band--param .band-layer--logo { left: 5%; top: 55%; width: min(36cqw, 60cqh); }
 #lineup.is-film .lineup-band--param .lineup-logo { max-width: none; }
 
-/* 03: Tarana, landscape print left, numbers right */
+/* 02: Tarana, landscape print left, numbers right */
 #lineup.is-film .lineup-band--tarana { --ph: min(52cqh, 27cqw); }
 #lineup.is-film .lineup-band--tarana .band-layer--print { left: 6%; top: calc(47% - var(--ph) / 2); }
 #lineup.is-film .lineup-band--tarana .band-number { left: auto; right: 5%; }
@@ -319,7 +290,7 @@
 #lineup.is-film .lineup-band--tarana .band-layer--logo { right: 8%; left: auto; top: 49%; width: min(360px, 25cqw, 48cqh); }
 #lineup.is-film .lineup-band--tarana .band-caption { left: auto; right: 5%; }
 
-/* 04: Kutcheri, square print right */
+/* 01: Kutcheri, square print right */
 #lineup.is-film .lineup-band--kutcheri { --ph: min(56cqh, 33cqw); }
 #lineup.is-film .lineup-band--kutcheri .band-layer--print { right: 7%; top: calc(47% - var(--ph) / 2); }
 #lineup.is-film .lineup-band--kutcheri .band-layer--logo { left: 6%; top: 46%; width: min(23cqw, 33cqh); }
@@ -346,7 +317,7 @@
   background: radial-gradient(70% 60% at 0 50%, rgb(var(--brand-clay-rgb) / 0.14), transparent 70%), var(--brand-deep);
 }
 
-/* Progress: 01 to 04 with an ember riding the film edge */
+/* Progress: 01 to 03 with an ember riding the film edge */
 #lineup.is-film .lineup-progress {
   position: absolute;
   left: 50%;
@@ -369,15 +340,12 @@
 #lineup .lineup-progress-fill { position: absolute; inset: 0; background: linear-gradient(90deg, var(--red), var(--ember)); transform-origin: 0 50%; transform: scaleX(0); }
 #lineup .lineup-progress-tick { position: absolute; top: -4px; width: 1px; height: 9px; background: var(--muted); opacity: .6; }
 #lineup .lineup-progress-tick:nth-child(2) { left: 0; }
-#lineup .lineup-progress-tick:nth-child(3) { left: 33.333%; }
-#lineup .lineup-progress-tick:nth-child(4) { left: 66.667%; }
-#lineup .lineup-progress-tick:nth-child(5) { left: calc(100% - 1px); }
+#lineup .lineup-progress-tick:nth-child(3) { left: 50%; }
+#lineup .lineup-progress-tick:nth-child(4) { left: calc(100% - 1px); }
 #lineup .lineup-progress-run { position: absolute; inset: 0; will-change: transform; }
 #lineup .lineup-progress-ember { position: absolute; left: -6px; top: -6px; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle, var(--brand-sand) 0, var(--ember) 42%, rgb(var(--brand-clay-rgb) / 0) 72%); box-shadow: 0 0 16px 4px rgb(var(--brand-clay-rgb) / 0.45); }
 
 /* ---------- Keyframes ---------- */
 @keyframes lineupStamp { 0% { opacity: 0; transform: scale(1.45) rotate(-3deg); } 45% { opacity: 1; } 68% { transform: scale(.97) rotate(.4deg); } 100% { opacity: 1; transform: none; } }
 @keyframes lineupIgnite { 0% { opacity: 0; } 12% { opacity: .95; } 45% { opacity: .5; } 100% { opacity: 0; } }
-@keyframes lineupSpin { to { transform: rotate(360deg); } }
-@keyframes lineupSmoke { 0% { transform: translate3d(-3%, 2%, 0) scale(1); } 100% { transform: translate3d(3%, -3%, 0) scale(1.08); } }
 @keyframes lineupCue { 0% { transform: translateX(-30px); } 100% { transform: translateX(80px); } }

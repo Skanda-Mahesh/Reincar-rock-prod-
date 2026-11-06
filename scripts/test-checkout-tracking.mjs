@@ -46,10 +46,10 @@ test('all four booking actions fire exactly one checkout event per click', () =>
 test('band Instagram image and landing-page text links never count as checkout, even if mislabelled as booking links', () => {
   const p = pixel();
   const links = [...html.matchAll(/<a\b[^>]*class="band-instagram[^>]*href="([^"]+)"/g)].map(match => match[1]);
-  assert.equal(links.length, 11);
+  assert.equal(links.length, 9);
   assert.deepEqual([...new Set(links)].sort(), [
     'https://www.instagram.com/kutcheritheband/', 'https://www.instagram.com/tarana_theband/',
-    'https://www.instagram.com/paramtheband/', 'https://www.instagram.com/eswara.project/',
+    'https://www.instagram.com/paramtheband/',
   ].sort());
   links.forEach(href => {
     for (const input of [{ type: 'click' }, { type: 'auxclick', button: 1 }, { type: 'auxclick', button: 2 }]) {

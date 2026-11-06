@@ -1,4 +1,4 @@
-// Lineup: "The Four".
+// Lineup: "The Three".
 // Wide screens with a fine pointer and motion allowed: the section becomes a pinned horizontal film strip.
 // Native vertical scroll drives a damped pan through the band frames (no wheel hijacking), with layered
 // parallax, a burn-in on each print and a stamp/ignite as each frame lands.
@@ -28,7 +28,6 @@ function init() {
   const bands = [...section.querySelectorAll('.lineup-band')].map(el => ({
     el,
     num: el.querySelector('.band-number'),
-    ring: el.querySelector('.band-layer--ring'),
     print: el.querySelector('.band-layer--print'),
     logo: el.querySelector('.band-layer--logo'),
     burn: el.querySelector('.print-burn'),
@@ -80,7 +79,7 @@ function init() {
   let visible = false;
   let unsubscribe = null;
   let current = -1;   // band shown in the progress readout
-  let position = -1;  // continuous band index: -1 at the intro, 0..3 at each band
+  let position = -1;  // continuous band index: -1 at the intro, nonnegative at each band
   let warmer = null, stackWarmer = null, cardVisibility = null, nearArt = false, artWarmed = false;
   function warmFilm() {
     if (mode !== 'film' || !nearArt || artWarmed) return;
@@ -180,7 +179,7 @@ function init() {
         stackWarmer.unobserve(entry.target);
       }
     }, { rootMargin: '100% 0px' });
-    // Keep monitoring cards after their one-shot entrance, so distant smoke/rings can sleep.
+    // Keep monitoring cards after their one-shot entrance, so distant cards can release their active styles.
     cardVisibility = new IntersectionObserver(entries => {
       if (mode !== 'stack') return;
       for (const entry of entries) activate(bandByElement.get(entry.target), entry.isIntersecting);
@@ -332,7 +331,7 @@ function init() {
     write(introChar, 'transform', `translate3d(${px(-introRel * vw * 0.35)},0,0)`);
     write(cue, 'opacity', clamp(1 - pan / (vw * 0.1)).toFixed(3));
 
-    // Continuous band index: -1 at the intro, 0..3 as each band frame centres.
+    // Continuous band index: -1 at the intro, nonnegative as each band frame centres.
     let index = 3;
     if (pan <= stops[1]) index = stops[1] > 0 ? pan / stops[1] - 1 : 0;
     else for (let k = 1; k < stops.length - 1; k++) {
@@ -351,9 +350,8 @@ function init() {
       activate(band, distance <= 1.05);
       if (distance > 1.05) return; // outside the viewport plus a small prewarming margin
       const arrive = clamp((0.95 - rel) / 0.75);
-      // Depth: the frame itself is the far plane; ring, numerals, print and logo ride progressively faster.
+      // Depth: the frame itself is the far plane; numerals, print and logo ride progressively faster.
       // Leading layers only ever spill past the frame edge that is off-screen, so the clipping never shows.
-      write(band.ring, 'transform', `translate3d(${px(rel * vw * 0.04)},0,0) rotate(${(rel * -30).toFixed(2)}deg)`);
       write(band.num, 'transform', `translate3d(${px(rel * vw * 0.08)},0,0)`);
       write(band.print, 'transform', `translate3d(${px(rel * vw * 0.13)},${px(distance * sh * 0.05)},0) rotate(${(rel * -4).toFixed(3)}deg)`);
       write(band.logo, 'transform', `translate3d(${px(rel * vw * 0.2)},0,0)`);
@@ -364,7 +362,7 @@ function init() {
       else if (band.lit && arrive < 0.08) { band.lit = false; band.el.classList.remove('is-lit'); }
     });
 
-    const p = clamp(index / 3);
+    const p = clamp(index / Math.max(1, bands.length - 1));
     write(progress.el, 'opacity', clamp((index + 1) * 2).toFixed(3));
     write(progress.fill, 'transform', `scaleX(${p.toFixed(4)})`);
     write(progress.run, 'transform', `translate3d(${(p * 100).toFixed(3)}%,0,0)`);
