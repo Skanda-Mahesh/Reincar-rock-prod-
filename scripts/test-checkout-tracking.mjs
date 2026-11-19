@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 const script = await readFile(new URL('../dist/js/meta-pixel.js', import.meta.url), 'utf8');
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 
-function pixel(hostname = 'surgeculture.com') {
+function pixel(hostname = 'reincarock.surgeculture.com') {
   const listeners = new Map(), scripts = [], window = {};
   vm.runInNewContext(script, {
     window, URL, location: { hostname, href: `https://${hostname}/` },

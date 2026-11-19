@@ -1,8 +1,10 @@
 # Deployment handoff
 
 The current website is the `dist/` directory. There is no build step.
-Wrangler publishes that directory to the `reincarock` Worker, configured for
-`surgeculture.com` and `www.surgeculture.com` in `wrangler.jsonc`.
+Wrangler publishes that directory to the `reincarock` Worker, which serves it at
+`reincarock.surgeculture.com`. The same Worker answers for `surgeculture.com` and
+`www.surgeculture.com` and forwards them to the next festival's site (`worker.js`).
+All three hostnames are custom domains in `wrangler.jsonc`.
 Production is connected to this repository's `main` branch. Push the reviewed
 commit to `origin/main` to trigger the existing production deployment.
 
