@@ -5,7 +5,7 @@ Written 20 November 2026 and checked against the live setup on that day.
 | Address | What it shows |
 |---|---|
 | https://reincarock.surgeculture.com | The REINCAROCK site (this repo) |
-| https://surgeculture.com and https://www.surgeculture.com | Forward to https://slaughterfest.surgeculture.com (set in `worker.js` here) |
+| https://surgeculture.com and https://www.surgeculture.com | The Surgeculture landing page, where visitors choose Slaughter Fest or Reincarock (separate `surgeculture` Worker, repo `kevin27roy/surgeculture`) |
 | https://slaughterfest.surgeculture.com | The Slaughter Fest site (repo `S0M-007/SlaughterFest2026`, with its own instructions in its README) |
 
 ## The short version
@@ -76,8 +76,8 @@ web editor), and it goes live just the same. Pull requests are safer because the
 |---|---|
 | Hosting | Cloudflare Worker `reincarock` (`wrangler.jsonc`), serving the static files in `dist/`. A five-line script, `worker.js`, runs first on every request: it forwards the bare domain and serves the site for everything else |
 | Auto-deploy | Cloudflare Workers Builds, connected to this GitHub repo; production branch `main` |
-| Domains | `reincarock.surgeculture.com`, `surgeculture.com` and `www.surgeculture.com`, all attached to this Worker as custom domains (`routes` in `wrangler.jsonc`). `slaughterfest.surgeculture.com` belongs to the separate `slaughterfest` Worker |
-| Bare domain | `surgeculture.com` and `www` forward to Slaughter Fest with a temporary (302) redirect, so browsers don't remember it. To point them somewhere else, change `FORWARD_TO` in `worker.js` and merge to `main` |
+| Domains | `reincarock.surgeculture.com`, attached to this Worker as a custom domain (`routes` in `wrangler.jsonc`). `surgeculture.com` and `www` belong to the `surgeculture` landing-page Worker, and `slaughterfest.surgeculture.com` to the `slaughterfest` Worker |
+| Bare domain | No longer handled here: the landing page Worker serves it (see the `kevin27roy/surgeculture` repo). The old forward in `worker.js` is unused |
 | Old copy | A Worker called `reincar-rock` (hyphenated) still holds an October copy of the site with no address attached. It's unused and can be deleted from the dashboard |
 | DNS | On Cloudflare (nameservers `eugene.ns.cloudflare.com` and `monika.ns.cloudflare.com`). Changes are made in the Cloudflare dashboard only |
 | Email | Google Workspace, through the domain's MX records. **Never change those.** |
