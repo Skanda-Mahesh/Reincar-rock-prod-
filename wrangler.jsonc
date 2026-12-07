@@ -1,6 +1,8 @@
 // Cloudflare Worker for the REINCAROCK site. Production deploys run automatically from `main` (Workers Builds).
 // - reincarock.surgeculture.com serves the static site in dist/ (Cloudflare applies dist/_headers).
-// - surgeculture.com and www.surgeculture.com forward to the next festival's site: see worker.js.
+// - surgeculture.com and www.surgeculture.com now belong to the separate `surgeculture` landing-page Worker
+//   (repo kevin27roy/surgeculture). This Worker no longer answers for them. worker.js still has the old forward
+//   but it only ever runs for the hostnames listed in `routes` below.
 // run_worker_first sends every request through worker.js first, so the bare domain can forward even though
 // dist/ has a page for "/".
 {
@@ -10,8 +12,6 @@
   "main": "worker.js",
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true },
   "routes": [
-    { "pattern": "reincarock.surgeculture.com", "custom_domain": true },
-    { "pattern": "surgeculture.com", "custom_domain": true },
-    { "pattern": "www.surgeculture.com", "custom_domain": true }
+    { "pattern": "reincarock.surgeculture.com", "custom_domain": true }
   ]
 }
